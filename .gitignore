@@ -1,0 +1,26 @@
+# Build outputs
+builds/
+
+# Godot 4
+game/.godot/
+*.tmp
+
+# Blender backups
+*.blend1
+*.blend2
+art_source/_export_tests/
+
+# Keystores & secrets
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+release/checklists/*secret*
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
