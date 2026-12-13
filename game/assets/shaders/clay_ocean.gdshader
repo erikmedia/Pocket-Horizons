@@ -9,8 +9,8 @@ uniform float specular_strength : hint_range(0.0, 1.0) = 0.35;
 uniform float wave_amplitude : hint_range(0.0, 0.5) = 0.08;
 uniform float wave_speed : hint_range(0.0, 5.0) = 1.1;
 uniform float wave_frequency : hint_range(0.05, 4.0) = 0.45;
-uniform float foam_threshold : hint_range(0.0, 1.0) = 0.68;
-uniform float foam_softness : hint_range(0.01, 0.4) = 0.14;
+uniform float foam_threshold : hint_range(0.0, 1.0) = 0.86;
+uniform float foam_softness : hint_range(0.01, 0.4) = 0.08;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.22;
 uniform float rim_power : hint_range(1.0, 8.0) = 3.5;
 
@@ -48,7 +48,7 @@ void fragment() {
 	vec3 water_color = mix(deep_color.rgb, shallow_color.rgb, smoothstep(0.2, 0.85, crest_factor));
 
 	float foam = smoothstep(foam_threshold, foam_threshold + foam_softness, crest_factor);
-	ALBEDO = mix(water_color, foam_color.rgb, foam * 0.65);
+	ALBEDO = mix(water_color, foam_color.rgb, foam * 0.22);
 	ROUGHNESS = roughness;
 	SPECULAR = specular_strength;
 

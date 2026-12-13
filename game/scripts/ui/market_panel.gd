@@ -50,18 +50,27 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area_margins)
 	done_button.pressed.connect(_on_done_pressed)
 	top_up_button.pressed.connect(_on_top_up_pressed)
-	var provisions_row := $SafeMargin/MainPanel/ContentVBox/ProvisionsRow
+	cravings_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var content_vbox := $SafeMargin/MainPanel/ContentVBox
+	var ad_row := HBoxContainer.new()
+	ad_row.name = "AdBoostRow"
+	ad_row.add_theme_constant_override("separation", 8)
 	_ad_boost_button = _make_trade_button("Ad: Sell +25%", 132, false, _on_ad_boost_pressed)
+	_ad_boost_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ad_boost_button.visible = false
-	provisions_row.add_child(_ad_boost_button)
+	ad_row.add_child(_ad_boost_button)
 	var ad_buy_btn := _make_trade_button("Ad: Buy -25%", 126, false, _on_ad_buy_pressed)
 	ad_buy_btn.name = "AdBuyButton"
+	ad_buy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ad_buy_btn.visible = false
-	provisions_row.add_child(ad_buy_btn)
+	ad_row.add_child(ad_buy_btn)
 	var ad_spd_btn := _make_trade_button("Ad: +25% Spd", 128, false, _on_ad_speed_pressed)
 	ad_spd_btn.name = "AdSpeedButton"
+	ad_spd_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ad_spd_btn.visible = false
-	provisions_row.add_child(ad_spd_btn)
+	ad_row.add_child(ad_spd_btn)
+	content_vbox.add_child(ad_row)
+	content_vbox.move_child(ad_row, 3)
 
 
 func open_for_port(
@@ -144,8 +153,11 @@ func _refresh_provisions_row() -> void:
 		top_up_button.text = "Top Up (%dg)" % (units * PROVISIONS_COST_PER_UNIT)
 		top_up_button.disabled = false
 
-	var ad_buy_btn := $SafeMargin/MainPanel/ContentVBox/ProvisionsRow.get_node_or_null("AdBuyButton") as Button
-	var ad_spd_btn := $SafeMargin/MainPanel/ContentVBox/ProvisionsRow.get_node_or_null("AdSpeedButton") as Button
+	var ad_row := $SafeMargin/MainPanel/ContentVBox.get_node_or_null("AdBoostRow")
+	var ad_buy_btn := ad_row.get_node_or_null("AdBuyButton") as Button if ad_row != null else null
+	var ad_spd_btn := ad_row.get_node_or_null("AdSpeedButton") as Button if ad_row != null else null
+	if ad_row != null:
+		ad_row.visible = (_ads != null)
 	if _ad_boost_button != null:
 		if _ads == null:
 			_ad_boost_button.visible = false
@@ -271,8 +283,7 @@ func _rebuild_goods_list() -> void:
 		info_vbox.add_child(meta_label)
 
 		var btn_hbox := HBoxContainer.new()
-		btn_hbox.add_theme_constant_override("separation", 8)
-		btn_hbox.alignment = BoxContainer.ALIGNMENT_END
+		btn_hbox.add_theme_constant_override("separation", 6)
 		row_vbox.add_child(btn_hbox)
 
 		var free_cargo := _state.get_free_cargo()
@@ -280,11 +291,16 @@ func _rebuild_goods_list() -> void:
 		var can_buy_10 := (not is_forbidden) and buy_price > 0 and free_cargo >= 1 and _state.gold >= buy_price
 		var can_sell := (not is_forbidden) and owned > 0 and sell_price > 0
 
-		btn_hbox.add_child(_make_trade_button("Buy 1", 88, not can_buy_1, _on_buy_pressed.bind(good_id, 1, buy_price)))
-		btn_hbox.add_child(_make_trade_button("Buy 10", 96, not can_buy_10, _on_buy_pressed.bind(good_id, 10, buy_price)))
-		btn_hbox.add_child(_make_trade_button("Sell 1", 88, not can_sell, _on_sell_pressed.bind(good_id, 1, sell_price)))
-		btn_hbox.add_child(_make_trade_button("Sell 10", 96, not can_sell, _on_sell_pressed.bind(good_id, 10, sell_price)))
-		btn_hbox.add_child(_make_trade_button("Sell All", 104, not can_sell, _on_sell_pressed.bind(good_id, owned, sell_price)))
+		for spec in [
+			["Buy 1", 72, not can_buy_1, _on_buy_pressed.bind(good_id, 1, buy_price)],
+			["Buy 10", 78, not can_buy_10, _on_buy_pressed.bind(good_id, 10, buy_price)],
+			["Sell 1", 72, not can_sell, _on_sell_pressed.bind(good_id, 1, sell_price)],
+			["Sell 10", 78, not can_sell, _on_sell_pressed.bind(good_id, 10, sell_price)],
+			["Sell All", 82, not can_sell, _on_sell_pressed.bind(good_id, owned, sell_price)],
+		]:
+			var b := _make_trade_button(spec[0], spec[1], spec[2], spec[3])
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			btn_hbox.add_child(b)
 
 		goods_list.add_child(row_panel)
 
