@@ -59,4 +59,10 @@
 
 ## Phase 5 — Testing, Soft Launch & Global Release (~6 weeks)
 
-*Pending planning and approval.*
+| Task | Agent | Model | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Data & Economy Validator (`tools/validate_game_data.py`) | Tools Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 50 goods, 29 ports, 16 ships, 7 packs, Tier 1–4 ratios `5.87x–7.18x` |
+| Android export preset (`export_presets.cfg`) & release/soft-launch checklists | Release Ops Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Sensor orientation `6`, AAB format, no secrets committed |
+| Store listing, "About This World" & AI-art declaration (`store_listing.md`) | Copy & Compliance Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 13+ / outside Families + Google Flow declaration |
+| E2E integration test (`test_phase5_e2e`) & `SaveManager._canonical_json` fix | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | All 9 test suites + 10 scenes PASS |
+| Phase 5 two-pass code review (`docs/gate_reports/phase_5_review.md`) | Reviewer + Verifier Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Pass 1 fixed orientation/label; Pass 2 verified PASS |

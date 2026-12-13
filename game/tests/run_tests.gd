@@ -9,6 +9,7 @@ const TestEconomy := preload("res://tests/test_economy.gd")
 const TestProvisionsAndSave := preload("res://tests/test_provisions_and_save.gd")
 const TestPhase3Systems := preload("res://tests/test_phase3_systems.gd")
 const TestPhase4Systems := preload("res://tests/test_phase4_systems.gd")
+const TestPhase5E2E := preload("res://tests/test_phase5_e2e.gd")
 
 const SMOKE_SCENES := [
 	"res://scenes/world/ocean_world.tscn",
@@ -36,6 +37,7 @@ func _init() -> void:
 		["test_provisions_and_save", TestProvisionsAndSave.run()],
 		["test_phase3_systems", TestPhase3Systems.run()],
 		["test_phase4_systems", TestPhase4Systems.run()],
+		["test_phase5_e2e", TestPhase5E2E.run()],
 	]:
 		var name: String = pair[0]
 		var failures: Array[String] = pair[1]
@@ -62,7 +64,7 @@ func _init() -> void:
 	all_failures.append_array(smoke_failures)
 
 	if all_failures.is_empty():
-		print("ALL PHASE 1–4 TESTS & SMOKE CHECKS PASSED")
+		print("ALL PHASE 1–5 TESTS & SMOKE CHECKS PASSED")
 		quit(0)
 	else:
 		printerr("%d CHECK(S) FAILED" % all_failures.size())

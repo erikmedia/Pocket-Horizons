@@ -8,10 +8,30 @@ const SAVE_SALT := "pocket_horizons_v3_sig"
 const MAX_PLAUSIBLE_GOLD := 10000000
 
 
+static func _canonical_json(val: Variant) -> String:
+	if val is Dictionary:
+		var d: Dictionary = val
+		var keys := d.keys()
+		keys.sort()
+		var parts: PackedStringArray = []
+		for k in keys:
+			if String(k) == "_sig":
+				continue
+			parts.append("%s:%s" % [JSON.stringify(String(k)), _canonical_json(d[k])])
+		return "{" + ",".join(parts) + "}"
+	if val is Array:
+		var arr: Array = val
+		var parts: PackedStringArray = []
+		for item in arr:
+			parts.append(_canonical_json(item))
+		return "[" + ",".join(parts) + "]"
+	if val is int or val is float:
+		return String.num(float(val), 4)
+	return JSON.stringify(val)
+
+
 static func compute_signature(payload: Dictionary) -> String:
-	var canonical := payload.duplicate()
-	canonical.erase("_sig")
-	var json_str := JSON.stringify(canonical, "", true)
+	var json_str := _canonical_json(payload)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update((json_str + SAVE_SALT).to_utf8_buffer())
