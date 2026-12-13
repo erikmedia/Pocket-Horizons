@@ -83,8 +83,12 @@ func _refresh_all() -> void:
 
 
 func _refresh_cravings_banner() -> void:
-	if String(_port.get("port_type", "trade")) == "waystation":
+	var ptype := String(_port.get("port_type", "trade"))
+	if ptype == "waystation":
 		cravings_label.text = "Provision Waystation — Food & Water Resupply Only"
+		return
+	if ptype == "black_market":
+		cravings_label.text = "Smuggler Cove — Black Market (1.6× on Prohibited Goods)"
 		return
 	var port_id := String(_port.get("id", ""))
 	var cravings := _state.market_state.get_cravings(port_id) if _state.market_state != null else []
@@ -130,10 +134,12 @@ func _rebuild_goods_list() -> void:
 		goods_list.remove_child(child)
 		child.queue_free()
 
-	if String(_port.get("port_type", "trade")) == "waystation":
+	var ptype := String(_port.get("port_type", "trade"))
+	if ptype == "waystation":
 		goods_scroll.visible = false
 		return
 	goods_scroll.visible = true
+	var is_black_market := (ptype == "black_market")
 
 	var port_id := String(_port.get("id", ""))
 	var port_region := String(_port.get("region", ""))
@@ -160,11 +166,14 @@ func _rebuild_goods_list() -> void:
 			continue
 
 		var owned := int(_state.cargo.get(good_id, 0))
-		var is_forbidden := _GoodCatalog.is_forbidden(port_region, port_sub_region, good_id, _taboos)
+		var raw_forbidden := _GoodCatalog.is_forbidden(port_region, port_sub_region, good_id, _taboos)
+		if is_black_market and not raw_forbidden and owned <= 0:
+			continue
+		var is_forbidden := false if is_black_market else raw_forbidden
 		var origin_norm := _normalize_origin_region(String(good.get("origin_region", "")))
 		var regional_mult := _MarketPricing.get_regional_multiplier(origin_norm, port_region)
 		var market_index := _state.market_state.get_index(port_id, good_id) if _state.market_state != null else 1.0
-		var craving_bonus := _state.market_state.get_craving_bonus(port_id, good_id) if _state.market_state != null else 0.0
+		var craving_bonus := 0.60 if (is_black_market and raw_forbidden) else (_state.market_state.get_craving_bonus(port_id, good_id) if _state.market_state != null else 0.0)
 		var base_price := float(good.get("base_price", 10))
 
 		var buy_price := _MarketPricing.compute_price(base_price, regional_mult, market_index, is_forbidden, 0.0)

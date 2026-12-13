@@ -259,6 +259,18 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "Market"
 
+[node name="PortHubButton" type="Button" parent="SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox"]
+custom_minimum_size = Vector2(84, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Hub"
+
 [node name="EconomySpacer" type="Control" parent="SafeMargin/RootVBox/EconomyBar"]
 layout_mode = 2
 size_flags_horizontal = 3

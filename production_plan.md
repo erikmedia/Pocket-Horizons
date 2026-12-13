@@ -37,7 +37,14 @@
 
 ## Phase 3 — Content: Ports, Goods, Ships, Contracts, Home Port (~6 weeks)
 
-*Pending planning and approval.*
+| Task | Agent | Model | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Guild Contracts (`contracts.csv`, `ContractsSystem`) & `ContentPackLoader` | Systems Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 16 templates, max 3 active, 8 Captain Ranks, additive packs |
+| `ShipyardSystem`, `HomePortSystem`, & `GameState` v2 migration | Core & Fleet Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 4-ship convoy, Lv.1–5 upgrades, Warehouse/Drydock/Monuments |
+| `FogOfWar`, `AtlasSystem`, & 12-ship `ShipActor` support | World & Exploration Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Sparse chunks, Port Stars 1–5★, all 12 base GLBs |
+| `PortHubPanel` UI, Cloud Walls, Home Port props & Discoveries | UI & World Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Smuggler Cove black market, Flagship switcher, `prop_*.glb` |
+| Headless unit tests (`test_phase3_systems`) & 6 scene smoke checks | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | All 7 suites + 6 scenes PASS |
+| Phase 3 two-pass code review (`docs/gate_reports/phase_3_review.md`) | Reviewer + Verifier Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Pass 1 & Pass 2 findings fixed and verified PASS |
 
 ## Phase 4 — Systems & Polish: Encounters, Ads, IAP, Leaderboards, Audio, UI (~6 weeks)
 

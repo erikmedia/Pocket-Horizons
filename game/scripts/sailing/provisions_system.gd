@@ -28,11 +28,17 @@ static func get_speed_multiplier(provisions: float, max_provisions: float) -> fl
 	return 1.0
 
 
+const _HomePortSystem := preload("res://scripts/systems/home_port_system.gd")
+
+
 static func apply_out_of_supplies_setback(state: _GameState, nearest_port_id: String) -> Dictionary:
 	state.current_port_id = nearest_port_id
 	state.discover_port(nearest_port_id)
 
-	var fee := mini(state.gold, maxi(15, int(state.gold * 0.15)))
+	var base_fee := maxi(15, int(state.gold * 0.15))
+	var drydock_lv := int(state.home_buildings.get("drydock", 0))
+	var discount := _HomePortSystem.get_tow_discount(drydock_lv)
+	var fee := mini(state.gold, maxi(0, int(round(float(base_fee) * (1.0 - discount)))))
 	state.gold = maxi(0, state.gold - fee)
 
 	var used_cargo := state.get_used_cargo()

@@ -12,11 +12,34 @@ const _GoodCatalog := preload("res://scripts/economy/good_catalog.gd")
 const _ProvisionsSystem := preload("res://scripts/sailing/provisions_system.gd")
 const _ShipCatalog := preload("res://scripts/sailing/ship_catalog.gd")
 const _SaveManager := preload("res://scripts/core/save_manager.gd")
+const _ContractsSystem := preload("res://scripts/systems/contracts_system.gd")
+const _ShipyardSystem := preload("res://scripts/systems/shipyard_system.gd")
+const _HomePortSystem := preload("res://scripts/systems/home_port_system.gd")
+const _AtlasSystem := preload("res://scripts/systems/atlas_system.gd")
+const _FogOfWar := preload("res://scripts/systems/fog_of_war.gd")
+const _ContentPackLoader := preload("res://scripts/systems/content_pack_loader.gd")
 const MARKET_PANEL_SCENE := preload("res://scenes/ui/market_panel.tscn")
+const PORT_HUB_PANEL_SCENE := preload("res://scenes/ui/port_hub_panel.tscn")
 
 const HARBOR_MODEL_TEMPLATE := "res://assets/models/world/%s.glb"
+const HOME_PROP_TEMPLATE := "res://assets/models/props/prop_%s_lv%d.glb"
+const CLOUD_WALL_PATH := "res://assets/models/world/cloud_wall_segment.glb"
 const LISBON_SHIP_SPAWN := Vector3(-19.5, 0.0, -77.5)
 const DOCKING_RADIUS := 3.5
+const DISCOVERY_RADIUS := 4.5
+
+const CLOUD_WALL_SPOTS := [
+	{"pos": Vector3(-42.0, 0.0, -24.0), "rot_y": 0.0},
+	{"pos": Vector3(-42.0, 0.0, 0.0), "rot_y": 0.15},
+	{"pos": Vector3(-20.0, 0.0, 18.0), "rot_y": 1.57},
+	{"pos": Vector3(-26.0, 0.0, 2.0), "rot_y": -0.35},
+]
+
+const DISCOVERY_SITES := [
+	{"id": "red_sea_wonder", "pos": Vector3(74.0, 0.0, -44.0), "model": "res://assets/models/world/discovery_wonder.glb"},
+	{"id": "red_sea_shipwreck", "pos": Vector3(80.0, 0.0, -34.0), "model": "res://assets/models/world/discovery_shipwreck.glb"},
+	{"id": "red_sea_smuggler_cove", "pos": Vector3(84.0, 0.0, -28.0), "model": "res://assets/models/world/discovery_smuggler_cove.glb"},
+]
 
 const WIND_PRESETS := [
 	{"label": "NE", "dir": Vector2(0.707, -0.707), "strength": 0.85, "strength_text": "Fresh"},
@@ -36,14 +59,19 @@ var _clock: GameClock
 var _ship: ShipActor
 var _hud: CanvasLayer
 var _market_panel: Control
+var _port_hub: Control
 var _state: _GameState
 var _wind_index: int = 0
 var _ports: Array[Dictionary] = []
 var _goods: Array[Dictionary] = []
 var _good_ids: Array[String] = []
 var _taboos: Array[Dictionary] = []
+var _contract_templates: Array[Dictionary] = []
 var _harbor_cache: Dictionary = {}
 var _clay_mat_cache: Dictionary = {}
+var _home_props_root: Node3D
+var _discovery_nodes: Array[Dictionary] = []
+var _last_fog_chunk: String = ""
 var _tap_start_pos: Vector2 = Vector2.ZERO
 
 
@@ -75,7 +103,7 @@ func _ready() -> void:
 		if not start_port.is_empty() and _state.current_port_id != "lisbon":
 			_ship.position = start_port["position"]
 	add_child(_ship)
-	_ship.set_speed_multiplier(_ProvisionsSystem.get_speed_multiplier(_state.provisions, _state.max_provisions))
+	_update_ship_speed_multiplier()
 
 	_hud = HUD_SCENE.instantiate()
 	add_child(_hud)
@@ -83,7 +111,14 @@ func _ready() -> void:
 	_market_panel = MARKET_PANEL_SCENE.instantiate()
 	_hud.add_child(_market_panel)
 
+	_port_hub = PORT_HUB_PANEL_SCENE.instantiate()
+	_hud.add_child(_port_hub)
+
 	_spawn_wind_ribbons()
+	_spawn_cloud_walls()
+	_spawn_discoveries()
+	_refresh_home_port_props()
+	_reveal_fog_at_ship()
 	_wire_signals()
 	_sync_wind()
 	_hud.set_day(_clock.day)
@@ -92,8 +127,14 @@ func _ready() -> void:
 	_refresh_hud_economy()
 
 
+func _process(_delta: float) -> void:
+	if _ship != null and _ship.is_moving() and _state != null:
+		_reveal_fog_at_ship()
+		_check_nearby_discoveries()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _market_panel != null and _market_panel.visible:
+	if (_market_panel != null and _market_panel.visible) or (_port_hub != null and _port_hub.visible):
 		return
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -152,7 +193,7 @@ func _apply_clay_shader(root: Node) -> void:
 
 
 func _spawn_ports() -> void:
-	_ports = PORT_CATALOG_SCRIPT.load_ports()
+	_ports = _ContentPackLoader.load_all_ports()
 	for port: Dictionary in _ports:
 		var marker := Node3D.new()
 		marker.name = str(port["id"])
@@ -220,9 +261,11 @@ func _wire_signals() -> void:
 	_hud.ship_selected.connect(_on_ship_selected)
 	_hud.wind_cycled.connect(_on_wind_cycled)
 	_hud.market_requested.connect(_on_market_requested)
+	_hud.hub_requested.connect(_on_hub_requested)
 
 	_ship.route_completed.connect(_on_ship_route_completed)
 	_market_panel.trade_executed.connect(_on_trade_executed)
+	_port_hub.state_changed.connect(_on_port_hub_state_changed)
 
 
 func _on_clock_state_changed(_s: float) -> void:
@@ -261,19 +304,36 @@ func _on_day_changed(new_day: int) -> void:
 			if _state.check_cozy_bailout():
 				_ship.load_ship("ship_balsa")
 				_hud.set_active_ship("balsa")
-	_ship.set_speed_multiplier(_ProvisionsSystem.get_speed_multiplier(_state.provisions, _state.max_provisions))
+	_update_ship_speed_multiplier()
 	_refresh_hud_economy()
 
 
 func _on_ship_route_completed() -> void:
+	_reveal_fog_at_ship()
+	_check_nearby_discoveries()
 	var docked_port := _find_port_near_position(_ship.global_position, DOCKING_RADIUS)
 	if not docked_port.is_empty():
 		var port_id := String(docked_port["id"])
 		_state.current_port_id = port_id
 		_state.discover_port(port_id)
 		_ensure_port_cravings(port_id)
+		var completed := _ContractsSystem.try_complete_contracts(_state, port_id, _clock.day)
+		if not completed.is_empty():
+			print("Contracts completed at %s: %d" % [port_id, completed.size()])
+		_AtlasSystem.award_port_sticker(_state, port_id)
 		_refresh_hud_economy()
 		_open_market_for_port(docked_port)
+		_save_current_state()
+	elif Vector2(_ship.global_position.x - 84.0, _ship.global_position.z + 28.0).length() <= DOCKING_RADIUS:
+		_state.current_port_id = ""
+		_refresh_hud_economy()
+		_market_panel.open_for_port({
+			"id": "smuggler_cove",
+			"name": "Smuggler Cove",
+			"region": "ottoman_arabia_persia",
+			"sub_region": "red_sea",
+			"port_type": "black_market",
+		}, _state, _goods, _taboos)
 		_save_current_state()
 	else:
 		_state.current_port_id = ""
@@ -288,8 +348,28 @@ func _on_market_requested() -> void:
 		_open_market_for_port(port)
 
 
+func _on_hub_requested() -> void:
+	if _port_hub == null or _state == null:
+		return
+	var port := _find_port_by_id(_state.current_port_id) if not _state.current_port_id.is_empty() else {}
+	var total_stickers := _ports.size() + DISCOVERY_SITES.size()
+	_port_hub.open_for_port(port, _state, _contract_templates, total_stickers)
+
+
+func _on_port_hub_state_changed() -> void:
+	if _state != null and not _state.fleet.is_empty():
+		var lead_id := String(_state.fleet[0].get("ship_id", "ship_hansa_cog"))
+		if _ship != null and _ship.ship_id != lead_id:
+			_ship.load_ship(lead_id)
+			_hud.set_active_ship(lead_id.trim_prefix("ship_"))
+	_refresh_home_port_props()
+	_update_ship_speed_multiplier()
+	_refresh_hud_economy()
+	_save_current_state()
+
+
 func _on_trade_executed() -> void:
-	_ship.set_speed_multiplier(_ProvisionsSystem.get_speed_multiplier(_state.provisions, _state.max_provisions))
+	_update_ship_speed_multiplier()
 	if _state.check_cozy_bailout():
 		_ship.load_ship("ship_balsa")
 		_hud.set_active_ship("balsa")
@@ -311,7 +391,7 @@ func _save_current_state() -> void:
 
 
 func _load_economy_data() -> void:
-	var goods_dict := _GoodCatalog.load_goods()
+	var goods_dict := _ContentPackLoader.load_all_goods()
 	_goods.clear()
 	_good_ids.clear()
 	for gid in goods_dict.keys():
@@ -319,6 +399,7 @@ func _load_economy_data() -> void:
 		_goods.append(entry)
 		_good_ids.append(String(gid))
 	_taboos = _GoodCatalog.load_taboos()
+	_contract_templates = _ContractsSystem.load_contract_templates()
 
 	_state = _GameState.new()
 	if not _SaveManager.load_game(_state):
@@ -403,16 +484,27 @@ func _find_nearest_discovered_port_id() -> String:
 
 
 func _on_ship_selected(short_id: String) -> void:
+	if _state == null:
+		return
 	var full_id := short_id if short_id.begins_with("ship_") else "ship_%s" % short_id
+	var owned_idx := -1
+	for i in range(_state.fleet.size()):
+		if String(_state.fleet[i].get("ship_id", "")) == full_id:
+			owned_idx = i
+			break
+	if owned_idx == -1:
+		# Do not allow free switching to unowned ships; sync HUD back to current flagship.
+		if not _state.fleet.is_empty():
+			_hud.set_active_ship(String(_state.fleet[0].get("ship_id", "ship_hansa_cog")).trim_prefix("ship_"))
+		return
+	if owned_idx > 0:
+		var chosen: Dictionary = _state.fleet[owned_idx]
+		_state.fleet.remove_at(owned_idx)
+		_state.fleet.push_front(chosen)
 	_ship.load_ship(full_id)
-	if _state != null:
-		var spec := _ShipCatalog.get_ship(full_id)
-		var crew := int(spec.get("max_crew", 8)) if not spec.is_empty() else 8
-		if _state.fleet.is_empty():
-			_state.fleet.append({"ship_id": full_id, "crew": crew})
-		else:
-			_state.fleet[0] = {"ship_id": full_id, "crew": crew}
-		_refresh_hud_economy()
+	_update_ship_speed_multiplier()
+	_refresh_hud_economy()
+	_save_current_state()
 	_sync_wind()
 
 
@@ -432,3 +524,128 @@ func _sync_wind() -> void:
 	for ribbon in _wind_ribbons.get_children():
 		if ribbon is Node3D:
 			ribbon.rotation.y = angle
+
+
+func _update_ship_speed_multiplier() -> void:
+	if _ship == null or _state == null:
+		return
+	var supply_mult := _ProvisionsSystem.get_speed_multiplier(_state.provisions, _state.max_provisions)
+	var rig_mult := 1.0
+	if not _state.fleet.is_empty():
+		rig_mult = _ShipyardSystem.get_rig_speed_multiplier(_state.fleet[0])
+	_ship.set_speed_multiplier(supply_mult * rig_mult)
+
+
+func _reveal_fog_at_ship() -> void:
+	if _ship == null or _state == null:
+		return
+	var chunk_key := _FogOfWar.pos_to_chunk_key(_ship.global_position)
+	if chunk_key == _last_fog_chunk:
+		return
+	_last_fog_chunk = chunk_key
+	_FogOfWar.reveal_around(_state.fog_chunks, _ship.global_position, 1)
+
+
+func _spawn_cloud_walls() -> void:
+	if not ResourceLoader.exists(CLOUD_WALL_PATH):
+		return
+	var packed := load(CLOUD_WALL_PATH) as PackedScene
+	if packed == null:
+		return
+	var root := Node3D.new()
+	root.name = "CloudWalls"
+	add_child(root)
+	for i in CLOUD_WALL_SPOTS.size():
+		var spot: Dictionary = CLOUD_WALL_SPOTS[i]
+		var seg := packed.instantiate() as Node3D
+		if seg == null:
+			continue
+		seg.name = "CloudWall_%d" % i
+		seg.position = spot["pos"]
+		seg.rotation.y = float(spot["rot_y"])
+		_apply_clay_shader(seg)
+		root.add_child(seg)
+
+
+func _spawn_discoveries() -> void:
+	var root := Node3D.new()
+	root.name = "HiddenDiscoveries"
+	add_child(root)
+	_discovery_nodes.clear()
+	for site in DISCOVERY_SITES:
+		var site_id := String(site["id"])
+		var model_path := String(site["model"])
+		var node: Node3D = null
+		if ResourceLoader.exists(model_path):
+			var packed := load(model_path) as PackedScene
+			if packed != null:
+				node = packed.instantiate() as Node3D
+		if node == null:
+			node = Node3D.new()
+		node.name = site_id
+		node.position = site["pos"]
+		_apply_clay_shader(node)
+		root.add_child(node)
+		_discovery_nodes.append({"id": site_id, "pos": site["pos"], "node": node})
+
+
+func _check_nearby_discoveries() -> void:
+	if _ship == null or _state == null:
+		return
+	var ship_pos := _ship.global_position
+	var changed := false
+	for site in _discovery_nodes:
+		var site_id := String(site["id"])
+		if _state.discovered_secrets.has(site_id):
+			continue
+		var site_pos: Vector3 = site["pos"]
+		if Vector2(ship_pos.x - site_pos.x, ship_pos.z - site_pos.z).length() <= DISCOVERY_RADIUS:
+			_state.discovered_secrets.append(site_id)
+			_AtlasSystem.award_discovery_sticker(_state, site_id)
+			changed = true
+	if changed:
+		_save_current_state()
+
+
+func _refresh_home_port_props() -> void:
+	if _state == null:
+		return
+	if _home_props_root == null:
+		_home_props_root = Node3D.new()
+		_home_props_root.name = "HomePortProps"
+		add_child(_home_props_root)
+	for child in _home_props_root.get_children():
+		_home_props_root.remove_child(child)
+		child.queue_free()
+
+	var home_port := _find_port_by_id(_state.home_port_id)
+	if home_port.is_empty():
+		return
+	var base_pos: Vector3 = home_port["position"]
+	var offsets := {
+		"warehouse": Vector3(-1.4, 0.0, 0.8),
+		"drydock": Vector3(1.4, 0.0, 0.8),
+		"monuments": Vector3(0.0, 0.0, -1.4),
+	}
+	var model_keys := {
+		"warehouse": "warehouse",
+		"drydock": "drydock",
+		"monuments": "monument",
+	}
+	for building in _HomePortSystem.BUILDINGS:
+		var lv := clampi(int(_state.home_buildings.get(building, 0)), 0, _HomePortSystem.MAX_BUILDING_LEVEL)
+		if lv <= 0:
+			continue
+		var path := HOME_PROP_TEMPLATE % [String(model_keys[building]), lv]
+		if not ResourceLoader.exists(path):
+			continue
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var prop := packed.instantiate() as Node3D
+		if prop == null:
+			continue
+		prop.name = "Home_%s_Lv%d" % [building.capitalize(), lv]
+		prop.position = base_pos + offsets[building]
+		_apply_clay_shader(prop)
+		_home_props_root.add_child(prop)

@@ -61,16 +61,20 @@ func load_ship(id: String) -> bool:
 		spec = SHIP_SPECS[id]
 
 	ship_id = id
-	_propulsion = spec["propulsion"]
-	_base_knots = spec["base_knots"]
+	_propulsion = int(spec.get("propulsion", SailingMath.PropulsionType.SAIL)) as SailingMath.PropulsionType
+	_base_knots = float(spec.get("base_knots", 5.5))
 
 	if _model_root != null:
 		_model_root.queue_free()
 		_model_root = null
 	_anim_player = null
 	_billow_targets.clear()
+	_current_billow = 0.0
 
 	var model_path := MODEL_PATH_TEMPLATE % id
+	if not ResourceLoader.exists(model_path):
+		push_warning("ShipActor: missing model '%s'" % model_path)
+		return false
 	var packed := load(model_path) as PackedScene
 	if packed == null:
 		push_warning("ShipActor: failed to load model '%s'" % model_path)

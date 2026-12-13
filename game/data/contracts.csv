@@ -1,0 +1,17 @@
+id,title,good_id,qty,origin_region,dest_port_id,reward_gold,reward_rep,express_days,express_bonus_gold,min_rank
+ctr_eu_wheat_seville,Lisbon Grain Charter,wheat,6,europe,seville,140,15,5,45,1
+ctr_eu_cod_barcelona,Salt Cod for Barcelona,dried_cod,5,europe,barcelona,180,20,7,60,1
+ctr_eu_wine_london,Iberian Vintage to London,table_wine,6,europe,london,260,25,9,80,2
+ctr_eu_glass_athens,Venetian Glass for Athens,venetian_glassware,3,europe,athens,520,35,6,140,3
+ctr_oap_dates_smyrna,Levant Date Shipment,dates,8,ottoman_arabia_persia,smyrna,210,20,6,65,1
+ctr_oap_coffee_alexandria,Mocha Beans to Alexandria,mocha_coffee_beans,5,ottoman_arabia_persia,alexandria,390,30,8,110,2
+ctr_oap_frankincense_rome,Sacred Resin for Rome,frankincense,4,ottoman_arabia_persia,rome,480,40,10,140,4
+ctr_oap_carpets_venice,Persian Carpets for Venice,persian_carpets,3,ottoman_arabia_persia,venice,780,55,12,220,5
+ctr_ind_rice_aden,Basmati Provisions for Aden,basmati_rice,10,india_sea,aden,340,30,10,100,2
+ctr_ind_pepper_alexandria,Malabar Pepper Caravan,black_pepper,6,india_sea,alexandria,680,50,14,190,4
+ctr_ind_cinnamon_constantinople,Ceylon Cinnamon Tribute,cinnamon,6,india_sea,constantinople,740,60,15,210,5
+ctr_ind_sapphires_lisbon,Crown Sapphires for Lisbon,ceylon_sapphires,3,india_sea,lisbon,1150,85,20,350,7
+ctr_ea_tea_malacca,Green Tea to Malacca,green_tea,8,east_asia,malacca,460,40,10,130,3
+ctr_ea_silk_calicut,Raw Silk for Calicut,raw_silk,6,east_asia,calicut,860,65,14,250,6
+ctr_ea_porcelain_constantinople,Imperial Porcelain Envoy,blue_white_porcelain,4,east_asia,constantinople,1350,95,24,400,7
+ctr_ea_brocade_venice,Grand Brocade to Venice,imperial_brocade_silk,4,east_asia,venice,1650,120,28,500,8

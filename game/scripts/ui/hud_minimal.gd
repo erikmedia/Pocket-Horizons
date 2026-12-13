@@ -5,6 +5,7 @@ signal pause_toggled()
 signal ship_selected(ship_id: String)
 signal wind_cycled()
 signal market_requested()
+signal hub_requested()
 
 const SUPPLY_GREEN := Color(0.180392, 0.54902, 0.239216, 1.0)
 const SUPPLY_AMBER := Color(0.74902, 0.45098, 0.078431, 1.0)
@@ -46,6 +47,7 @@ const DEFAULT_MARGIN_BOTTOM := 28
 @onready var cargo_label: Label = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/CargoLabel
 @onready var supply_label: Label = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/SupplyLabel
 @onready var market_button: Button = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/MarketButton
+@onready var port_hub_button: Button = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/PortHubButton
 
 
 func _ready() -> void:
@@ -62,6 +64,7 @@ func _ready() -> void:
 	light_galley_button.pressed.connect(_on_ship_pressed.bind("light_galley"))
 	junk_button.pressed.connect(_on_ship_pressed.bind("junk"))
 	market_button.pressed.connect(func() -> void: market_requested.emit())
+	port_hub_button.pressed.connect(func() -> void: hub_requested.emit())
 
 
 func set_day(new_day: int) -> void:

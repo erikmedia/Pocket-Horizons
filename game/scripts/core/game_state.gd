@@ -6,8 +6,11 @@ const _MarketState := preload("res://scripts/economy/market_state.gd")
 const _SailingMath := preload("res://scripts/sailing/sailing_math.gd")
 
 const MAX_FLEET_SIZE := 4
+const CURRENT_SAVE_VERSION := 2
+const VALID_HOME_PORTS := ["lisbon", "seville", "venice"]
+const UPGRADE_SLOTS := ["hull", "rig", "hold", "armament"]
 
-var save_version: int = 1
+var save_version: int = CURRENT_SAVE_VERSION
 var is_classic_mode: bool = false
 var gold: int = 250
 var fleet: Array[Dictionary] = []
@@ -23,9 +26,33 @@ var ship_pos_z: float = 0.0
 var has_saved_ship_pos: bool = false
 var market_state: _MarketState
 
+# Phase 3 fields
+var home_port_id: String = "lisbon"
+var guild_rep: int = 0
+var fame: int = 0
+var active_contracts: Array[Dictionary] = []
+var home_buildings: Dictionary = {"warehouse": 1, "drydock": 1, "monuments": 0}
+var warehouse_cargo: Dictionary = {}
+var port_stars: Dictionary = {}
+var atlas_stickers: Array[String] = []
+var discovered_secrets: Array[String] = []
+var fog_chunks: Dictionary = {}
+
+
+static func _default_upgrades() -> Dictionary:
+	return {"hull": 1, "rig": 1, "hold": 1, "armament": 1}
+
+
+static func _sanitize_upgrades(raw: Variant) -> Dictionary:
+	var result := _default_upgrades()
+	if raw is Dictionary:
+		for slot in UPGRADE_SLOTS:
+			result[slot] = clampi(int(raw.get(slot, 1)), 1, 5)
+	return result
+
 
 func _init() -> void:
-	fleet = [{"ship_id": "ship_hansa_cog", "crew": 8}]
+	fleet = [{"ship_id": "ship_hansa_cog", "crew": 8, "upgrades": _default_upgrades()}]
 	market_state = _MarketState.new()
 
 
@@ -34,7 +61,13 @@ func get_total_cargo_capacity() -> int:
 	for entry in fleet:
 		var ship_id := String(entry.get("ship_id", ""))
 		var ship := _ShipCatalog.get_ship(ship_id)
-		total += int(ship.get("cargo_capacity", 0))
+		var base_cap := int(ship.get("cargo_capacity", 0))
+		var upgrades: Variant = entry.get("upgrades", {})
+		var hold_lv := 1
+		if upgrades is Dictionary:
+			hold_lv = clampi(int(upgrades.get("hold", 1)), 1, 5)
+		var bonus_mult := 1.0 + 0.15 * float(hold_lv - 1)
+		total += roundi(float(base_cap) * bonus_mult)
 	return total
 
 
@@ -97,7 +130,7 @@ func discover_port(port_id: String) -> bool:
 func check_cozy_bailout() -> bool:
 	if not is_classic_mode and gold <= 0 and fleet.size() <= 1 and get_used_cargo() == 0:
 		gold = 100
-		fleet = [{"ship_id": "ship_balsa", "crew": 4}]
+		fleet = [{"ship_id": "ship_balsa", "crew": 4, "upgrades": _default_upgrades()}]
 		provisions = max_provisions
 		return true
 	return false
@@ -109,10 +142,15 @@ func serialize() -> Dictionary:
 		serialized_fleet.append({
 			"ship_id": String(entry.get("ship_id", "")),
 			"crew": int(entry.get("crew", 0)),
+			"upgrades": _sanitize_upgrades(entry.get("upgrades", {})),
 		})
 
+	var serialized_contracts: Array[Dictionary] = []
+	for contract in active_contracts:
+		serialized_contracts.append(contract.duplicate(true))
+
 	return {
-		"save_version": save_version,
+		"save_version": CURRENT_SAVE_VERSION,
 		"is_classic_mode": is_classic_mode,
 		"gold": gold,
 		"fleet": serialized_fleet,
@@ -127,11 +165,21 @@ func serialize() -> Dictionary:
 		"ship_pos_z": ship_pos_z,
 		"has_saved_ship_pos": has_saved_ship_pos,
 		"market_state": market_state.serialize() if market_state != null else {},
+		"home_port_id": home_port_id,
+		"guild_rep": guild_rep,
+		"fame": fame,
+		"active_contracts": serialized_contracts,
+		"home_buildings": home_buildings.duplicate(),
+		"warehouse_cargo": warehouse_cargo.duplicate(),
+		"port_stars": port_stars.duplicate(),
+		"atlas_stickers": atlas_stickers.duplicate(),
+		"discovered_secrets": discovered_secrets.duplicate(),
+		"fog_chunks": fog_chunks.duplicate(),
 	}
 
 
 func deserialize(data: Dictionary) -> void:
-	save_version = int(data.get("save_version", 1))
+	var loaded_version := int(data.get("save_version", 1))
 	is_classic_mode = bool(data.get("is_classic_mode", false))
 	gold = int(data.get("gold", 250))
 
@@ -147,9 +195,10 @@ func deserialize(data: Dictionary) -> void:
 					loaded_fleet.append({
 						"ship_id": ship_id,
 						"crew": maxi(0, int(entry.get("crew", 0))),
+						"upgrades": _sanitize_upgrades(entry.get("upgrades", {})),
 					})
 		if loaded_fleet.is_empty():
-			loaded_fleet.append({"ship_id": "ship_hansa_cog", "crew": 8})
+			loaded_fleet.append({"ship_id": "ship_hansa_cog", "crew": 8, "upgrades": _default_upgrades()})
 		fleet = loaded_fleet
 
 	day = maxi(1, int(data.get("day", 1)))
@@ -185,3 +234,64 @@ func deserialize(data: Dictionary) -> void:
 	var raw_market: Variant = data.get("market_state", {})
 	if raw_market is Dictionary:
 		market_state.deserialize(raw_market)
+
+	# Phase 3 fields (also provides clean defaults when migrating save_version == 1)
+	var raw_home := String(data.get("home_port_id", "lisbon"))
+	home_port_id = raw_home if VALID_HOME_PORTS.has(raw_home) else "lisbon"
+	guild_rep = maxi(0, int(data.get("guild_rep", 0)))
+	fame = maxi(0, int(data.get("fame", 0)))
+
+	active_contracts.clear()
+	var raw_contracts: Variant = data.get("active_contracts", [])
+	if raw_contracts is Array:
+		for item in raw_contracts:
+			if item is Dictionary:
+				active_contracts.append(item.duplicate(true))
+
+	home_buildings = {"warehouse": 1, "drydock": 1, "monuments": 0}
+	var raw_buildings: Variant = data.get("home_buildings", {})
+	if raw_buildings is Dictionary:
+		home_buildings["warehouse"] = clampi(int(raw_buildings.get("warehouse", 1)), 0, 3)
+		home_buildings["drydock"] = clampi(int(raw_buildings.get("drydock", 1)), 0, 3)
+		home_buildings["monuments"] = clampi(int(raw_buildings.get("monuments", 0)), 0, 3)
+
+	warehouse_cargo.clear()
+	var raw_wh: Variant = data.get("warehouse_cargo", {})
+	if raw_wh is Dictionary:
+		for good_id in raw_wh.keys():
+			var qty := int(raw_wh[good_id])
+			if qty > 0:
+				warehouse_cargo[String(good_id)] = qty
+
+	port_stars.clear()
+	var raw_stars: Variant = data.get("port_stars", {})
+	if raw_stars is Dictionary:
+		for port_id in raw_stars.keys():
+			var clean_id := String(port_id)
+			if not clean_id.is_empty():
+				port_stars[clean_id] = clampi(int(raw_stars[port_id]), 0, 5)
+
+	atlas_stickers.clear()
+	var raw_stickers: Variant = data.get("atlas_stickers", [])
+	if raw_stickers is Array:
+		for sticker in raw_stickers:
+			var s := String(sticker)
+			if not s.is_empty() and not atlas_stickers.has(s):
+				atlas_stickers.append(s)
+
+	discovered_secrets.clear()
+	var raw_secrets: Variant = data.get("discovered_secrets", [])
+	if raw_secrets is Array:
+		for secret in raw_secrets:
+			var s := String(secret)
+			if not s.is_empty() and not discovered_secrets.has(s):
+				discovered_secrets.append(s)
+
+	fog_chunks.clear()
+	var raw_fog: Variant = data.get("fog_chunks", {})
+	if raw_fog is Dictionary:
+		for chunk_key in raw_fog.keys():
+			if bool(raw_fog[chunk_key]):
+				fog_chunks[String(chunk_key)] = true
+
+	save_version = CURRENT_SAVE_VERSION if loaded_version <= CURRENT_SAVE_VERSION else loaded_version
