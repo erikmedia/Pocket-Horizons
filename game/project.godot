@@ -14,6 +14,7 @@ config/name="Pocket Horizons: Sail & Trade"
 config/version="0.1.0"
 run/main_scene="res://scenes/main/boot.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
+config/icon="res://assets/icons/app/app_icon.png"
 
 [display]
 

@@ -66,3 +66,12 @@
 | Store listing, "About This World" & AI-art declaration (`store_listing.md`) | Copy & Compliance Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 13+ / outside Families + Google Flow declaration |
 | E2E integration test (`test_phase5_e2e`) & `SaveManager._canonical_json` fix | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | All 9 test suites + 10 scenes PASS |
 | Phase 5 two-pass code review (`docs/gate_reports/phase_5_review.md`) | Reviewer + Verifier Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Pass 1 fixed orientation/label; Pass 2 verified PASS |
+
+## Pre-Closed-Testing Polish
+
+| Task | Agent | Model | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Open-water A\* pathfinding (`bake_nav_grid.gd`, `ocean_nav_grid.json`, `RoutePlanner`) | Navigation Subagent | `inherit` (Gemini 4 Hydrogen) | Done | `228×118` grid from `landmass_launch.glb`, all 29 ports + Smuggler Cove reachable |
+| Visual Fog-of-War overlay (`fog_mask.gdshader`, `FogOverlay`, `ocean_world.gd`) | Fog & Shader Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Single-draw-call `48×28` mask synced to `fog_chunks` |
+| Procedural `.wav` audio (`AudioManager`) & adaptive app icons (`game/assets/icons/app/`) | Audio & Icon Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 5 SFX + 1 sea loop + `app_icon`/`ic_launcher_*` wired |
+| Visual `llvmpipe` check (`PortHubPanel`, `EncounterPanel`, `FogOverlay`) & two-pass review | Main + Reviewer/Verifier | `inherit` (Gemini 4 Hydrogen) | Done | `docs/gate_reports/pre_closed_testing_review.md` PASS |

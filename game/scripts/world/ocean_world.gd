@@ -17,6 +17,7 @@ const _ShipyardSystem := preload("res://scripts/systems/shipyard_system.gd")
 const _HomePortSystem := preload("res://scripts/systems/home_port_system.gd")
 const _AtlasSystem := preload("res://scripts/systems/atlas_system.gd")
 const _FogOfWar := preload("res://scripts/systems/fog_of_war.gd")
+const _FogOverlay := preload("res://scripts/systems/fog_overlay.gd")
 const _ContentPackLoader := preload("res://scripts/systems/content_pack_loader.gd")
 const _EncounterSystem := preload("res://scripts/systems/encounter_system.gd")
 const _AudioManager := preload("res://scripts/services/audio_manager.gd")
@@ -83,6 +84,7 @@ var _clay_mat_cache: Dictionary = {}
 var _home_props_root: Node3D
 var _discovery_nodes: Array[Dictionary] = []
 var _last_fog_chunk: String = ""
+var _fog_overlay: _FogOverlay = null
 var _tap_start_pos: Vector2 = Vector2.ZERO
 var _prev_ship_pos: Vector3 = Vector3.ZERO
 var _tutorial_banner: PanelContainer = null
@@ -145,6 +147,9 @@ func _ready() -> void:
 	_hud.add_child(_encounter_panel)
 
 	_prev_ship_pos = _ship.position
+	_fog_overlay = _FogOverlay.new()
+	_fog_overlay.name = "FogOverlay"
+	add_child(_fog_overlay)
 	_spawn_wind_ribbons()
 	_spawn_cloud_walls()
 	_spawn_discoveries()
@@ -443,6 +448,8 @@ func _on_ship_route_completed() -> void:
 func _on_market_requested() -> void:
 	if _state.current_port_id.is_empty():
 		return
+	if _audio != null:
+		_audio.play_ui_tap()
 	var port := _find_port_by_id(_state.current_port_id)
 	if not port.is_empty():
 		_open_market_for_port(port)
@@ -451,6 +458,8 @@ func _on_market_requested() -> void:
 func _on_hub_requested() -> void:
 	if _port_hub == null or _state == null:
 		return
+	if _audio != null:
+		_audio.play_ui_tap()
 	var port := _find_port_by_id(_state.current_port_id) if not _state.current_port_id.is_empty() else {}
 	var total_stickers := _ports.size() + DISCOVERY_SITES.size()
 	_port_hub.open_for_port(port, _state, _contract_templates, total_stickers, _ads, _iap)
@@ -658,6 +667,8 @@ func _reveal_fog_at_ship() -> void:
 	var fog_mult := _iap.get_fog_reveal_multiplier(_state.fleet) if _iap != null else 1.0
 	var radius := 2 if fog_mult > 1.0 else 1
 	_FogOfWar.reveal_around(_state.fog_chunks, _ship.global_position, radius)
+	if _fog_overlay != null:
+		_fog_overlay.sync_from_chunks(_state.fog_chunks)
 
 
 func _submit_leaderboard_scores() -> void:
