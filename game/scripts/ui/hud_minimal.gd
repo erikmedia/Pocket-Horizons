@@ -4,6 +4,11 @@ signal speed_selected(speed: float)
 signal pause_toggled()
 signal ship_selected(ship_id: String)
 signal wind_cycled()
+signal market_requested()
+
+const SUPPLY_GREEN := Color(0.180392, 0.54902, 0.239216, 1.0)
+const SUPPLY_AMBER := Color(0.74902, 0.45098, 0.078431, 1.0)
+const SUPPLY_RED := Color(0.760784, 0.180392, 0.14902, 1.0)
 
 const WIND_ARROWS := {
 	"N": "↑",
@@ -37,6 +42,11 @@ const DEFAULT_MARGIN_BOTTOM := 28
 @onready var light_galley_button: Button = $SafeMargin/RootVBox/BottomBar/ShipPanel/ShipHBox/LightGalleyButton
 @onready var junk_button: Button = $SafeMargin/RootVBox/BottomBar/ShipPanel/ShipHBox/JunkButton
 
+@onready var gold_label: Label = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/GoldLabel
+@onready var cargo_label: Label = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/CargoLabel
+@onready var supply_label: Label = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/SupplyLabel
+@onready var market_button: Button = $SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox/MarketButton
+
 
 func _ready() -> void:
 	_apply_safe_area_margins()
@@ -51,6 +61,7 @@ func _ready() -> void:
 	hansa_cog_button.pressed.connect(_on_ship_pressed.bind("hansa_cog"))
 	light_galley_button.pressed.connect(_on_ship_pressed.bind("light_galley"))
 	junk_button.pressed.connect(_on_ship_pressed.bind("junk"))
+	market_button.pressed.connect(func() -> void: market_requested.emit())
 
 
 func set_day(new_day: int) -> void:
@@ -75,6 +86,29 @@ func set_active_ship(ship_id: String) -> void:
 	hansa_cog_button.set_pressed_no_signal(ship_id == "hansa_cog")
 	light_galley_button.set_pressed_no_signal(ship_id == "light_galley")
 	junk_button.set_pressed_no_signal(ship_id == "junk")
+
+
+func set_economy_status(
+	gold: int,
+	used_cargo: int,
+	cap_cargo: int,
+	supply_ratio: float,
+	docked_port_name: String
+) -> void:
+	gold_label.text = "%dg" % gold
+	cargo_label.text = "%d/%d" % [used_cargo, cap_cargo]
+	var clamped_ratio := clampf(supply_ratio, 0.0, 1.0)
+	supply_label.text = "%d%%" % int(round(clamped_ratio * 100.0))
+	if clamped_ratio > 0.50:
+		supply_label.add_theme_color_override("font_color", SUPPLY_GREEN)
+	elif clamped_ratio > 0.20:
+		supply_label.add_theme_color_override("font_color", SUPPLY_AMBER)
+	else:
+		supply_label.add_theme_color_override("font_color", SUPPLY_RED)
+
+	var is_docked := not docked_port_name.is_empty()
+	market_button.visible = is_docked
+	market_button.disabled = not is_docked
 
 
 func _on_pause_pressed() -> void:

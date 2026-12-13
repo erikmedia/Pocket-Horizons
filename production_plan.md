@@ -26,7 +26,14 @@
 
 ## Phase 2 — Economy Simulation & Core Trade Loop (~6 weeks)
 
-*Pending planning and approval.*
+| Task | Agent | Model | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Data tables (`goods.csv` base prices, `taboos.csv`, `ships.csv`) & catalogs (`GoodCatalog`, `ShipCatalog`) | Data Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 50 launch goods, 8 taboos, 12 ships |
+| Economy engine (`MarketPricing`, `MarketState`) | Economy Subagent | `inherit` (Gemini 4 Hydrogen) | Done | `0.97`/10-crate saturation, `40%` floor, `+2%` buy, `1%`/day recovery, Cravings |
+| Fleet, Provisions & Save (`GameState`, `ProvisionsSystem`, `SaveManager`) | Core Systems Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Oar `+25%` rations, Happy buff, Cozy bailout, JSON autosave |
+| Port Docking & Market UI (`market_panel.tscn/gd`, `hud_minimal.tscn/gd`, `ocean_world.gd`) | UI & World Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Tranche pricing, waystation resupply-only, `stretch/scale=1.8` |
+| Headless unit tests (`test_economy`, `test_provisions_and_save`) & 5 scene smoke checks | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | All 6 suites + 5 scenes PASS |
+| Phase 2 two-pass code review (`docs/gate_reports/phase_2_review.md`) | Reviewer + Verifier Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Pass 1 fixed 9 items; Pass 2 verified PASS |
 
 ## Phase 3 — Content: Ports, Goods, Ships, Contracts, Home Port (~6 weeks)
 

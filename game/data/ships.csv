@@ -1,0 +1,13 @@
+id,name,tier,propulsion,base_knots,cargo_capacity,max_crew,cost
+ship_balsa,Balsa,1,sail,4.5,25,4,0
+ship_hansa_cog,Hansa Cog,1,sail,5.5,60,8,450
+ship_dhow,Dhow,1,sail,6.2,50,7,500
+ship_light_galley,Light Galley,1,oar,6.0,45,14,650
+ship_caravela_latina,Caravela Latina,2,sail,6.8,110,12,3200
+ship_chebec,Chebec,2,oar,7.0,95,20,3800
+ship_brigantine,Brigantine,3,sail,7.5,180,18,12000
+ship_pinnace,Pinnace,3,sail,8.2,150,16,13500
+ship_nao,Nao,3,sail,6.6,320,26,16000
+ship_junk,Junk,3,sail,7.0,280,24,15000
+ship_carrack,Carrack,4,sail,6.8,450,36,48000
+ship_venetian_galeass,Venetian Galeass,4,oar,7.2,360,48,52000

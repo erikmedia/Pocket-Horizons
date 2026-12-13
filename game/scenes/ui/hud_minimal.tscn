@@ -87,6 +87,7 @@ theme_override_constants/margin_bottom = 28
 [node name="RootVBox" type="VBoxContainer" parent="SafeMargin"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="TopBar" type="HBoxContainer" parent="SafeMargin/RootVBox"]
 layout_mode = 2
@@ -212,6 +213,56 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "Wind"
+
+[node name="EconomyBar" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EconomyPanel" type="PanelContainer" parent="SafeMargin/RootVBox/EconomyBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="EconomyHBox" type="HBoxContainer" parent="SafeMargin/RootVBox/EconomyBar/EconomyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GoldLabel" type="Label" parent="SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 18
+text = "250g"
+vertical_alignment = 1
+
+[node name="CargoLabel" type="Label" parent="SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.360784, 0.286275, 0.219608, 1)
+theme_override_font_sizes/font_size = 18
+text = "0/60"
+vertical_alignment = 1
+
+[node name="SupplyLabel" type="Label" parent="SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.180392, 0.54902, 0.239216, 1)
+theme_override_font_sizes/font_size = 18
+text = "100%"
+vertical_alignment = 1
+
+[node name="MarketButton" type="Button" parent="SafeMargin/RootVBox/EconomyBar/EconomyPanel/EconomyHBox"]
+custom_minimum_size = Vector2(96, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Market"
+
+[node name="EconomySpacer" type="Control" parent="SafeMargin/RootVBox/EconomyBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 
 [node name="MiddleSpacer" type="Control" parent="SafeMargin/RootVBox"]
 layout_mode = 2

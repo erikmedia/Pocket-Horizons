@@ -8,6 +8,7 @@ signal route_completed()
 const CLAY_SHADER_PATH := "res://assets/shaders/clay_standard.gdshader"
 const MODEL_PATH_TEMPLATE := "res://assets/models/ships/base/%s.glb"
 const ARRIVAL_THRESHOLD := 0.15
+const _ShipCatalog := preload("res://scripts/sailing/ship_catalog.gd")
 
 const SHIP_SPECS := {
 	"ship_hansa_cog": {
@@ -36,6 +37,7 @@ var _is_moving: bool = false
 var _wind_dir: Vector2 = Vector2.RIGHT
 var _wind_strength: float = 0.5
 var _time_scale: float = 1.0
+var _speed_multiplier: float = 1.0
 var _current_billow: float = 0.0
 
 var _model_root: Node3D = null
@@ -51,12 +53,14 @@ func _ready() -> void:
 
 
 func load_ship(id: String) -> bool:
-	if not SHIP_SPECS.has(id):
-		push_warning("ShipActor: unknown ship_id '%s'" % id)
-		return false
+	var spec: Dictionary = _ShipCatalog.get_ship(id)
+	if spec.is_empty():
+		if not SHIP_SPECS.has(id):
+			push_warning("ShipActor: unknown ship_id '%s'" % id)
+			return false
+		spec = SHIP_SPECS[id]
 
 	ship_id = id
-	var spec: Dictionary = SHIP_SPECS[id]
 	_propulsion = spec["propulsion"]
 	_base_knots = spec["base_knots"]
 
@@ -107,6 +111,10 @@ func set_time_scale(scale: float) -> void:
 		_anim_player.speed_scale = _time_scale
 
 
+func set_speed_multiplier(mult: float) -> void:
+	_speed_multiplier = maxf(0.0, mult)
+
+
 func get_propulsion() -> SailingMath.PropulsionType:
 	return _propulsion
 
@@ -151,7 +159,7 @@ func _step_movement(scaled_delta: float) -> void:
 		var heading := Vector2(dir_3d.x, dir_3d.z)
 		var speed := SailingMath.compute_effective_speed(
 			_base_knots, _propulsion, heading, _wind_dir, _wind_strength
-		) * world_units_per_knot
+		) * world_units_per_knot * _speed_multiplier
 		var step := minf(speed * scaled_delta, dist)
 		global_position += dir_3d * step
 

@@ -1,0 +1,210 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/market_panel.gd" id="1_market_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(0.960784, 0.921569, 0.839216, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.721569, 0.623529, 0.490196, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.168627, 0.129412, 0.094118, 0.25)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.917647, 0.858824, 0.752941, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.490196, 0.231373, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.917647, 0.858824, 0.752941, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.721569, 0.623529, 0.490196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.882353, 0.8, 0.658824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.619608, 0.505882, 0.368627, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_accent"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.784314, 0.490196, 0.231373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.54902, 0.32549, 0.133333, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="MarketPanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_market_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.105882, 0.082353, 0.058824, 0.48)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 32
+
+[node name="MainPanel" type="PanelContainer" parent="SafeMargin"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ContentVBox" type="VBoxContainer" parent="SafeMargin/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderHBox" type="HBoxContainer" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleVBox" type="VBoxContainer" parent="SafeMargin/MainPanel/ContentVBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="PortNameLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox/HeaderHBox/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 28
+text = "Lisbon — Europe"
+
+[node name="WalletLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox/HeaderHBox/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.360784, 0.286275, 0.219608, 1)
+theme_override_font_sizes/font_size = 20
+text = "Gold: 250g  •  Cargo: 0 / 60"
+
+[node name="DoneButton" type="Button" parent="SafeMargin/MainPanel/ContentVBox/HeaderHBox"]
+custom_minimum_size = Vector2(104, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_accent")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_accent")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_accent")
+text = "Done"
+
+[node name="CravingsPanel" type="PanelContainer" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="CravingsLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox/CravingsPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 18
+text = "Port Cravings: None"
+autowrap_mode = 3
+
+[node name="ProvisionsRow" type="HBoxContainer" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ProvisionsLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox/ProvisionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 20
+text = "Provisions: 40 / 40"
+vertical_alignment = 1
+
+[node name="TopUpButton" type="Button" parent="SafeMargin/MainPanel/ContentVBox/ProvisionsRow"]
+custom_minimum_size = Vector2(160, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_accent")
+text = "Top Up"
+
+[node name="Divider" type="HSeparator" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+
+[node name="GoodsScroll" type="ScrollContainer" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="GoodsList" type="VBoxContainer" parent="SafeMargin/MainPanel/ContentVBox/GoodsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
