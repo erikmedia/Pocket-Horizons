@@ -18,8 +18,14 @@ const _HomePortSystem := preload("res://scripts/systems/home_port_system.gd")
 const _AtlasSystem := preload("res://scripts/systems/atlas_system.gd")
 const _FogOfWar := preload("res://scripts/systems/fog_of_war.gd")
 const _ContentPackLoader := preload("res://scripts/systems/content_pack_loader.gd")
+const _EncounterSystem := preload("res://scripts/systems/encounter_system.gd")
+const _AudioManager := preload("res://scripts/services/audio_manager.gd")
+const _AdsService := preload("res://scripts/services/ads_service.gd")
+const _IapService := preload("res://scripts/services/iap_service.gd")
+const _LeaderboardService := preload("res://scripts/services/leaderboard_service.gd")
 const MARKET_PANEL_SCENE := preload("res://scenes/ui/market_panel.tscn")
 const PORT_HUB_PANEL_SCENE := preload("res://scenes/ui/port_hub_panel.tscn")
+const ENCOUNTER_PANEL_SCENE := preload("res://scenes/ui/encounter_panel.tscn")
 
 const HARBOR_MODEL_TEMPLATE := "res://assets/models/world/%s.glb"
 const HOME_PROP_TEMPLATE := "res://assets/models/props/prop_%s_lv%d.glb"
@@ -60,6 +66,11 @@ var _ship: ShipActor
 var _hud: CanvasLayer
 var _market_panel: Control
 var _port_hub: Control
+var _encounter_panel: Control
+var _audio: _AudioManager
+var _ads: _AdsService
+var _iap: _IapService
+var _leaderboards: _LeaderboardService
 var _state: _GameState
 var _wind_index: int = 0
 var _ports: Array[Dictionary] = []
@@ -73,6 +84,10 @@ var _home_props_root: Node3D
 var _discovery_nodes: Array[Dictionary] = []
 var _last_fog_chunk: String = ""
 var _tap_start_pos: Vector2 = Vector2.ZERO
+var _prev_ship_pos: Vector3 = Vector3.ZERO
+var _tutorial_banner: PanelContainer = null
+var _tutorial_label: Label = null
+var _tutorial_step: int = 1
 
 
 func _ready() -> void:
@@ -105,6 +120,18 @@ func _ready() -> void:
 	add_child(_ship)
 	_update_ship_speed_multiplier()
 
+	_audio = _AudioManager.new()
+	_audio.name = "AudioManager"
+	add_child(_audio)
+	_ads = _AdsService.new()
+	if _state != null:
+		if _state.ads_last_day != _state.day:
+			_state.ads_watched_today = 0
+			_state.ads_last_day = _state.day
+		_ads.ads_watched_today = _state.ads_watched_today
+	_iap = _IapService.new()
+	_leaderboards = _LeaderboardService.new()
+
 	_hud = HUD_SCENE.instantiate()
 	add_child(_hud)
 
@@ -114,6 +141,10 @@ func _ready() -> void:
 	_port_hub = PORT_HUB_PANEL_SCENE.instantiate()
 	_hud.add_child(_port_hub)
 
+	_encounter_panel = ENCOUNTER_PANEL_SCENE.instantiate()
+	_hud.add_child(_encounter_panel)
+
+	_prev_ship_pos = _ship.position
 	_spawn_wind_ribbons()
 	_spawn_cloud_walls()
 	_spawn_discoveries()
@@ -125,16 +156,35 @@ func _ready() -> void:
 	_hud.set_speed_state(_clock.speed_multiplier, _clock.is_paused)
 	_hud.set_active_ship(starter_ship_id.trim_prefix("ship_"))
 	_refresh_hud_economy()
+	if not _state.tutorial_completed:
+		_init_tutorial_banner()
 
 
-func _process(_delta: float) -> void:
-	if _ship != null and _ship.is_moving() and _state != null:
-		_reveal_fog_at_ship()
-		_check_nearby_discoveries()
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if _clock != null and not _clock.is_paused:
+			_clock.toggle_pause()
+		_save_current_state()
+
+
+func _process(delta: float) -> void:
+	if _ads != null and _clock != null:
+		var was_buffed: bool = _ads.speed_buff_remaining > 0.0
+		_ads.tick(delta, _clock.is_paused)
+		if was_buffed and _ads.speed_buff_remaining <= 0.0:
+			_update_ship_speed_multiplier()
+	if _ship != null and _state != null:
+		if _ship.is_moving():
+			var moved := Vector2(_ship.position.x - _prev_ship_pos.x, _ship.position.z - _prev_ship_pos.z).length()
+			if moved > 0.0:
+				_state.distance_sailed += moved
+			_reveal_fog_at_ship()
+			_check_nearby_discoveries()
+		_prev_ship_pos = _ship.position
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (_market_panel != null and _market_panel.visible) or (_port_hub != null and _port_hub.visible):
+	if (_market_panel != null and _market_panel.visible) or (_port_hub != null and _port_hub.visible) or (_encounter_panel != null and _encounter_panel.visible):
 		return
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -157,9 +207,12 @@ func _command_sail_to_screen(screen_pos: Vector2) -> void:
 		return
 	var route := RoutePlanner.plan_route(_ship.global_position, hit as Vector3, _ports)
 	_ship.set_route(route)
-	if _ship.is_moving() and not _state.current_port_id.is_empty():
-		_state.current_port_id = ""
-		_refresh_hud_economy()
+	if _ship.is_moving():
+		if _audio != null:
+			_audio.play_sail_set()
+		if not _state.current_port_id.is_empty():
+			_state.current_port_id = ""
+			_refresh_hud_economy()
 
 
 func _apply_ocean_shader() -> void:
@@ -266,6 +319,8 @@ func _wire_signals() -> void:
 	_ship.route_completed.connect(_on_ship_route_completed)
 	_market_panel.trade_executed.connect(_on_trade_executed)
 	_port_hub.state_changed.connect(_on_port_hub_state_changed)
+	if _encounter_panel != null:
+		_encounter_panel.resolved.connect(_on_encounter_resolved)
 
 
 func _on_clock_state_changed(_s: float) -> void:
@@ -284,6 +339,11 @@ func _on_day_changed(new_day: int) -> void:
 	_hud.set_day(new_day)
 	if _state == null:
 		return
+	if _state.ads_last_day != new_day:
+		_state.ads_last_day = new_day
+		_state.ads_watched_today = 0
+		if _ads != null:
+			_ads.ads_watched_today = 0
 	if _state.market_state != null:
 		_state.market_state.advance_days(1, _good_ids)
 	if _ship.is_moving():
@@ -304,8 +364,40 @@ func _on_day_changed(new_day: int) -> void:
 			if _state.check_cozy_bailout():
 				_ship.load_ship("ship_balsa")
 				_hud.set_active_ship("balsa")
+		elif _encounter_panel != null and not _encounter_panel.visible:
+			var home_port := _find_port_by_id(_state.home_port_id)
+			var near_home := false
+			if not home_port.is_empty():
+				var hp: Vector3 = home_port["position"]
+				near_home = Vector2(_ship.global_position.x - hp.x, _ship.global_position.z - hp.z).length() <= 18.0
+			if _EncounterSystem.roll_encounter(_state.encounters_enabled, near_home):
+				if not _clock.is_paused:
+					_clock.toggle_pause()
+				if _audio != null:
+					_audio.play_encounter_horn()
+				var enemy := _EncounterSystem.generate_enemy(_state.fleet)
+				_encounter_panel.open_encounter(_state, enemy)
 	_update_ship_speed_multiplier()
 	_refresh_hud_economy()
+
+
+func _on_encounter_resolved(result: Dictionary) -> void:
+	if _clock != null and _clock.is_paused:
+		_clock.toggle_pause()
+	if _state != null:
+		if not bool(result.get("won", false)):
+			var fallback_id := _find_nearest_discovered_port_id()
+			var fallback_port := _find_port_by_id(fallback_id)
+			_ship.set_route(PackedVector3Array())
+			if not fallback_port.is_empty():
+				_ship.position = fallback_port["position"]
+				_state.current_port_id = fallback_id
+		if _state.check_cozy_bailout():
+			_ship.load_ship("ship_balsa")
+			_hud.set_active_ship("balsa")
+	_update_ship_speed_multiplier()
+	_refresh_hud_economy()
+	_save_current_state()
 
 
 func _on_ship_route_completed() -> void:
@@ -319,13 +411,21 @@ func _on_ship_route_completed() -> void:
 		_ensure_port_cravings(port_id)
 		var completed := _ContractsSystem.try_complete_contracts(_state, port_id, _clock.day)
 		if not completed.is_empty():
-			print("Contracts completed at %s: %d" % [port_id, completed.size()])
+			_state.contracts_completed += completed.size()
+			_submit_leaderboard_scores()
 		_AtlasSystem.award_port_sticker(_state, port_id)
+		if port_id == "seville" and not _state.tutorial_completed and _tutorial_step <= 2:
+			_tutorial_step = 3
+			_update_tutorial_banner()
+		if _audio != null:
+			_audio.play_dock()
 		_refresh_hud_economy()
 		_open_market_for_port(docked_port)
 		_save_current_state()
 	elif Vector2(_ship.global_position.x - 84.0, _ship.global_position.z + 28.0).length() <= DOCKING_RADIUS:
 		_state.current_port_id = ""
+		if _audio != null:
+			_audio.play_dock()
 		_refresh_hud_economy()
 		_market_panel.open_for_port({
 			"id": "smuggler_cove",
@@ -333,7 +433,7 @@ func _on_ship_route_completed() -> void:
 			"region": "ottoman_arabia_persia",
 			"sub_region": "red_sea",
 			"port_type": "black_market",
-		}, _state, _goods, _taboos)
+		}, _state, _goods, _taboos, _ads)
 		_save_current_state()
 	else:
 		_state.current_port_id = ""
@@ -353,7 +453,7 @@ func _on_hub_requested() -> void:
 		return
 	var port := _find_port_by_id(_state.current_port_id) if not _state.current_port_id.is_empty() else {}
 	var total_stickers := _ports.size() + DISCOVERY_SITES.size()
-	_port_hub.open_for_port(port, _state, _contract_templates, total_stickers)
+	_port_hub.open_for_port(port, _state, _contract_templates, total_stickers, _ads, _iap)
 
 
 func _on_port_hub_state_changed() -> void:
@@ -369,10 +469,18 @@ func _on_port_hub_state_changed() -> void:
 
 
 func _on_trade_executed() -> void:
+	if _audio != null:
+		_audio.play_trade()
 	_update_ship_speed_multiplier()
 	if _state.check_cozy_bailout():
 		_ship.load_ship("ship_balsa")
 		_hud.set_active_ship("balsa")
+	if not _state.tutorial_completed:
+		if _state.current_port_id == "lisbon" and _state.get_used_cargo() > 0 and _tutorial_step == 1:
+			_tutorial_step = 2
+			_update_tutorial_banner()
+		elif _state.current_port_id == "seville" and _tutorial_step >= 2:
+			_complete_tutorial()
 	_refresh_hud_economy()
 	_save_current_state()
 
@@ -387,6 +495,9 @@ func _save_current_state() -> void:
 		_state.ship_pos_x = _ship.position.x
 		_state.ship_pos_z = _ship.position.z
 		_state.has_saved_ship_pos = true
+	if _ads != null:
+		_state.ads_watched_today = _ads.ads_watched_today
+		_state.ads_last_day = _state.day
 	_SaveManager.save_game(_state)
 
 
@@ -428,7 +539,7 @@ func _open_market_for_port(port: Dictionary) -> void:
 		return
 	var port_id := String(port.get("id", ""))
 	_ensure_port_cravings(port_id)
-	_market_panel.open_for_port(port, _state, _goods, _taboos)
+	_market_panel.open_for_port(port, _state, _goods, _taboos, _ads)
 
 
 func _refresh_hud_economy() -> void:
@@ -533,7 +644,8 @@ func _update_ship_speed_multiplier() -> void:
 	var rig_mult := 1.0
 	if not _state.fleet.is_empty():
 		rig_mult = _ShipyardSystem.get_rig_speed_multiplier(_state.fleet[0])
-	_ship.set_speed_multiplier(supply_mult * rig_mult)
+	var ad_mult := float(_ads.get_speed_multiplier()) if _ads != null else 1.0
+	_ship.set_speed_multiplier(supply_mult * rig_mult * ad_mult)
 
 
 func _reveal_fog_at_ship() -> void:
@@ -543,7 +655,85 @@ func _reveal_fog_at_ship() -> void:
 	if chunk_key == _last_fog_chunk:
 		return
 	_last_fog_chunk = chunk_key
-	_FogOfWar.reveal_around(_state.fog_chunks, _ship.global_position, 1)
+	var fog_mult := _iap.get_fog_reveal_multiplier(_state.fleet) if _iap != null else 1.0
+	var radius := 2 if fog_mult > 1.0 else 1
+	_FogOfWar.reveal_around(_state.fog_chunks, _ship.global_position, radius)
+
+
+func _submit_leaderboard_scores() -> void:
+	if _leaderboards == null or _state == null:
+		return
+	var total_stickers := _ports.size() + DISCOVERY_SITES.size()
+	var atlas_pct := _AtlasSystem.get_completion_percent(_state, total_stickers)
+	var using_collector := _iap != null and _iap.has_any_collector_ship(_state.fleet)
+	_leaderboards.submit_scores(_state, atlas_pct, using_collector)
+
+
+func _init_tutorial_banner() -> void:
+	if _hud == null or _state == null or _state.tutorial_completed:
+		return
+	var root_vbox := _hud.get_node_or_null("SafeMargin/RootVBox") as VBoxContainer
+	if root_vbox == null:
+		return
+
+	_tutorial_banner = PanelContainer.new()
+	_tutorial_banner.name = "TutorialBanner"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.960784, 0.921569, 0.839216, 0.96)
+	style.border_color = Color(0.784314, 0.490196, 0.231373, 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 14.0
+	style.content_margin_right = 14.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	_tutorial_banner.add_theme_stylebox_override("panel", style)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	_tutorial_banner.add_child(hbox)
+
+	_tutorial_label = Label.new()
+	_tutorial_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tutorial_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_label.add_theme_color_override("font_color", Color(0.168627, 0.129412, 0.094118, 1.0))
+	_tutorial_label.add_theme_font_size_override("font_size", 15)
+	hbox.add_child(_tutorial_label)
+
+	var skip_btn := Button.new()
+	skip_btn.name = "SkipButton"
+	skip_btn.text = tr("TUTORIAL_SKIP")
+	skip_btn.custom_minimum_size = Vector2(88, 48)
+	skip_btn.pressed.connect(_complete_tutorial)
+	hbox.add_child(skip_btn)
+
+	root_vbox.add_child(_tutorial_banner)
+	root_vbox.move_child(_tutorial_banner, 1)
+	_tutorial_step = 1
+	_update_tutorial_banner()
+
+
+func _update_tutorial_banner() -> void:
+	if _tutorial_label == null:
+		return
+	match _tutorial_step:
+		1:
+			_tutorial_label.text = tr("TUTORIAL_STEP_1")
+		2:
+			_tutorial_label.text = tr("TUTORIAL_STEP_2")
+		_:
+			_tutorial_label.text = tr("TUTORIAL_STEP_3")
+
+
+func _complete_tutorial() -> void:
+	if _state == null:
+		return
+	_state.tutorial_completed = true
+	if not _state.atlas_stickers.has("tutorial_first_voyage"):
+		_state.atlas_stickers.append("tutorial_first_voyage")
+	if _tutorial_banner != null:
+		_tutorial_banner.visible = false
+	_save_current_state()
 
 
 func _spawn_cloud_walls() -> void:

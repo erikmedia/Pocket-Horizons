@@ -9,6 +9,8 @@ const _ShipyardSystem := preload("res://scripts/systems/shipyard_system.gd")
 const _ShipCatalog := preload("res://scripts/sailing/ship_catalog.gd")
 const _HomePortSystem := preload("res://scripts/systems/home_port_system.gd")
 const _AtlasSystem := preload("res://scripts/systems/atlas_system.gd")
+const _IapService := preload("res://scripts/services/iap_service.gd")
+const _LeaderboardService := preload("res://scripts/services/leaderboard_service.gd")
 
 const DEFAULT_MARGIN_LEFT := 24
 const DEFAULT_MARGIN_TOP := 48
@@ -51,6 +53,8 @@ var _active_tab: int = Tab.CONTRACTS
 var _board_cache_port_id: String = ""
 var _board_cache: Array[Dictionary] = []
 var _notice_text: String = ""
+var _ads = null
+var _iap = null
 
 var _row_style: StyleBoxFlat
 var _btn_normal_style: StyleBoxFlat
@@ -76,12 +80,16 @@ func open_for_port(
 	port: Dictionary,
 	state: _GameState,
 	templates: Array[Dictionary],
-	total_stickers: int
+	total_stickers: int,
+	ads_service = null,
+	iap_service = null
 ) -> void:
 	_port = port
 	_state = state
 	_templates = templates
 	_total_stickers = maxi(1, total_stickers)
+	_ads = ads_service
+	_iap = iap_service
 	_notice_text = ""
 
 	var port_id := String(_port.get("id", ""))
@@ -186,6 +194,14 @@ func _build_contracts_tab(port_id: String) -> void:
 	if port_id.is_empty() or String(_port.get("port_type", "trade")) == "waystation":
 		_add_info_row("Dock at a trade port to browse new contracts.")
 		return
+	if _ads != null:
+		_add_action_row(
+			"Need fresh contracts? (%d / %d ads today)" % [_ads.ads_watched_today, _ads.MAX_DAILY_ADS],
+			"Ad: Reroll Board",
+			152,
+			not _ads.can_watch_ad(),
+			_on_reroll_board_pressed.bind(port_id)
+		)
 	if _board_cache.is_empty():
 		_add_info_row("No contracts available at this port.")
 		return
@@ -282,6 +298,8 @@ func _build_shipyard_tab(port_id: String, captain_rank: int) -> void:
 	var fleet_full := _state.fleet.size() >= _GameState.MAX_FLEET_SIZE
 	for s in ship_list:
 		var sid := String(s.get("id", ""))
+		if sid.begins_with("ship_collector_"):
+			continue
 		var tier := int(s.get("tier", 1))
 		var cost := int(s.get("cost", 0))
 		var cap := int(s.get("cargo_capacity", 0))
@@ -298,6 +316,36 @@ func _build_shipyard_tab(port_id: String, captain_rank: int) -> void:
 		var disabled := (not is_docked) or fleet_full or (not unlocked) or (_state.gold < cost)
 		var btn_label := "Full" if fleet_full else ("Locked" if not unlocked else "Buy")
 		_add_action_row(text, btn_label, 108, disabled, _on_buy_ship.bind(sid, captain_rank))
+
+	if _iap != null:
+		_add_section_header("Collector Ships (IAP)")
+		var all_owned := true
+		for c_sid in _IapService.COLLECTOR_SHIP_SKUS.keys():
+			if not _iap.is_owned(String(c_sid)):
+				all_owned = false
+				break
+		if not all_owned:
+			_add_action_row(
+				"Collector Bundle (All 4 Ships)\n+15% Cargo, +10% Speed, +20% Fog Reveal",
+				"$%.2f" % _IapService.BUNDLE_PRICE,
+				120,
+				false,
+				_on_buy_collector_sku.bind(_IapService.BUNDLE_SKU)
+			)
+		for c_sid_key in _IapService.COLLECTOR_SHIP_SKUS.keys():
+			var c_sid := String(c_sid_key)
+			var spec := _ShipCatalog.get_ship(c_sid)
+			var cname := String(spec.get("name", c_sid))
+			var c_knots := float(spec.get("base_knots", 6.5))
+			var c_cap := int(spec.get("cargo_capacity", 50))
+			var price := float(_IapService.COLLECTOR_SHIP_SKUS[c_sid])
+			var c_text := "%s  •  %.1f kt  •  Cargo %d\nCollector Edition (+10%% Speed)" % [cname, c_knots, c_cap]
+			if _iap.is_owned(c_sid):
+				var in_fleet := _has_ship_in_fleet(c_sid)
+				var btn_lbl := "In Fleet" if in_fleet else ("Fleet Full" if fleet_full else "Claim")
+				_add_action_row(c_text, btn_lbl, 120, in_fleet or fleet_full, _on_claim_collector_ship.bind(c_sid))
+			else:
+				_add_action_row(c_text, "$%.2f" % price, 120, false, _on_buy_collector_sku.bind(c_sid))
 
 
 func _build_home_port_tab(port_id: String) -> void:
@@ -429,6 +477,21 @@ func _build_atlas_tab(port_id: String, rank_info: Dictionary) -> void:
 		_on_upgrade_port_star.bind(port_id)
 	)
 
+	_add_section_header("Leaderboards")
+	var using_collector := bool(_iap.has_any_collector_ship(_state.fleet)) if _iap != null else false
+	var eligible := _LeaderboardService.compute_eligible_boards(_state, using_collector)
+	if eligible.is_empty():
+		_add_info_row("Local-only save — not eligible for online leaderboards.")
+	else:
+		_add_info_row(
+			"Eligible Boards (%d): %s\nDistance Sailed: %.0f nm  •  Contracts: %d" % [
+				eligible.size(),
+				", ".join(eligible),
+				_state.distance_sailed,
+				_state.contracts_completed,
+			]
+		)
+
 
 func _has_active_contract(contract_id: String) -> bool:
 	for c in _state.active_contracts:
@@ -535,6 +598,53 @@ func _on_upgrade_port_star(port_id: String) -> void:
 		_notice_text = "Port upgraded! +%d Fame" % _AtlasSystem.PORT_STAR_FAME
 		state_changed.emit()
 	_refresh_all()
+
+
+func _on_reroll_board_pressed(port_id: String) -> void:
+	if _ads == null or _state == null:
+		return
+	if not _ads.watch_contract_reroll():
+		_notice_text = "Daily ad limit reached."
+		_refresh_all()
+		return
+	var rank_info := _ContractsSystem.get_rank_for_rep(_state.guild_rep)
+	var board_rng := RandomNumberGenerator.new()
+	board_rng.seed = hash("%s_%d_%d" % [port_id, _state.day, _ads.ads_watched_today])
+	_board_cache = _ContractsSystem.generate_port_board(port_id, int(rank_info["rank"]), _templates, board_rng)
+	_notice_text = "Contract board rerolled!"
+	_refresh_all()
+
+
+func _on_buy_collector_sku(sku: String) -> void:
+	if _iap == null:
+		return
+	if _iap.purchase_sku(sku):
+		_notice_text = "Unlocked %s!" % sku.trim_prefix("ship_collector_").replace("_", " ").capitalize()
+		state_changed.emit()
+	_refresh_all()
+
+
+func _on_claim_collector_ship(ship_id: String) -> void:
+	if _state == null or _iap == null or not _iap.is_owned(ship_id):
+		return
+	if _has_ship_in_fleet(ship_id):
+		return
+	var res := _ShipyardSystem.buy_ship(_state, ship_id, 99)
+	if bool(res.get("ok", false)):
+		_notice_text = "Added %s to fleet!" % ship_id.trim_prefix("ship_collector_").replace("_", " ").capitalize()
+		state_changed.emit()
+	else:
+		_notice_text = "Claim failed: %s" % String(res.get("reason", ""))
+	_refresh_all()
+
+
+func _has_ship_in_fleet(ship_id: String) -> bool:
+	if _state == null:
+		return false
+	for entry in _state.fleet:
+		if String(entry.get("ship_id", "")) == ship_id:
+			return true
+	return false
 
 
 func _on_done_pressed() -> void:

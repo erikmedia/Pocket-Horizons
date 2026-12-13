@@ -11,3 +11,7 @@ ship_nao,Nao,3,sail,6.6,320,26,16000
 ship_junk,Junk,3,sail,7.0,280,24,15000
 ship_carrack,Carrack,4,sail,6.8,450,36,48000
 ship_venetian_galeass,Venetian Galeass,4,oar,7.2,360,48,52000
+ship_collector_pearl_dhow,Pearl Dhow,1,sail,6.8,58,7,0
+ship_collector_royal_caravela,Royal Caravela,2,sail,7.5,127,12,0
+ship_collector_jade_junk,Jade Junk,3,sail,7.7,322,24,0
+ship_collector_golden_carrack,Golden Carrack,4,sail,7.5,518,36,0

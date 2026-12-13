@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bxbjr57tnt4x3"
+
+[deps]
+
+files=["res://data/contracts.title.translation", "res://data/contracts.good.translation", "res://data/contracts.qty.translation", "res://data/contracts.origin.translation", "res://data/contracts.dest.translation", "res://data/contracts.reward.translation", "res://data/contracts.reward.translation", "res://data/contracts.express.translation", "res://data/contracts.express.translation", "res://data/contracts.min.translation"]
+
+source_file="res://data/contracts.csv"
+dest_files=["res://data/contracts.title.translation", "res://data/contracts.good.translation", "res://data/contracts.qty.translation", "res://data/contracts.origin.translation", "res://data/contracts.dest.translation", "res://data/contracts.reward.translation", "res://data/contracts.reward.translation", "res://data/contracts.express.translation", "res://data/contracts.express.translation", "res://data/contracts.min.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b70as8j0r5yp0"
+
+[deps]
+
+files=["res://data/ships.name.translation", "res://data/ships.tier.translation", "res://data/ships.propulsion.translation", "res://data/ships.base.translation", "res://data/ships.cargo.translation", "res://data/ships.max.translation", "res://data/ships.cost.translation"]
+
+source_file="res://data/ships.csv"
+dest_files=["res://data/ships.name.translation", "res://data/ships.tier.translation", "res://data/ships.propulsion.translation", "res://data/ships.base.translation", "res://data/ships.cargo.translation", "res://data/ships.max.translation", "res://data/ships.cost.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

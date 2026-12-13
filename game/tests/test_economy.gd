@@ -19,8 +19,8 @@ static func run() -> Array[String]:
 	if taboos.size() != 8:
 		failures.append("expected 8 taboos, got %d" % taboos.size())
 	var ships: Dictionary = ShipCatalogScript.load_ships()
-	if ships.size() != 12:
-		failures.append("expected 12 launch ships, got %d" % ships.size())
+	if ships.size() != 16:
+		failures.append("expected 16 ships (12 base + 4 collector), got %d" % ships.size())
 
 	# 2. Forbidden ($0) rules
 	if not GoodCatalogScript.is_forbidden("ottoman_arabia_persia", "mediterranean", "table_wine", taboos):

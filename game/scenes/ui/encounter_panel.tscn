@@ -1,0 +1,215 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/encounter_panel.gd" id="1_enc_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+bg_color = Color(0.960784, 0.921569, 0.839216, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.721569, 0.623529, 0.490196, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.168627, 0.129412, 0.094118, 0.25)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.917647, 0.858824, 0.752941, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.490196, 0.231373, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.917647, 0.858824, 0.752941, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.721569, 0.623529, 0.490196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.882353, 0.8, 0.658824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.619608, 0.505882, 0.368627, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_accent"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.784314, 0.490196, 0.231373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.54902, 0.32549, 0.133333, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="EncounterPanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_enc_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.105882, 0.082353, 0.058824, 0.52)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 32
+
+[node name="MainPanel" type="PanelContainer" parent="SafeMargin"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ContentVBox" type="VBoxContainer" parent="SafeMargin/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 26
+text = "Naval Encounter!"
+horizontal_alignment = 1
+
+[node name="EnemyCard" type="PanelContainer" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="EnemyVBox" type="VBoxContainer" parent="SafeMargin/MainPanel/ContentVBox/EnemyCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EnemyNameLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox/EnemyCard/EnemyVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_font_sizes/font_size = 22
+text = "Pirate Sloop"
+
+[node name="EnemyStatsLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox/EnemyCard/EnemyVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.360784, 0.286275, 0.219608, 1)
+theme_override_font_sizes/font_size = 16
+text = "Hull: 65 HP  •  Cannons: 7  •  Bounty: 90g + 25 Fame"
+autowrap_mode = 2
+
+[node name="PromptLabel" type="Label" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.360784, 0.286275, 0.219608, 1)
+theme_override_font_sizes/font_size = 16
+text = "Choose your formation:"
+
+[node name="FormationsVBox" type="VBoxContainer" parent="SafeMargin/MainPanel/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BroadsideButton" type="Button" parent="SafeMargin/MainPanel/ContentVBox/FormationsVBox"]
+custom_minimum_size = Vector2(48, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_accent")
+text = "Broadside (Favors Cannons) — 50% Win"
+
+[node name="RamButton" type="Button" parent="SafeMargin/MainPanel/ContentVBox/FormationsVBox"]
+custom_minimum_size = Vector2(48, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_accent")
+text = "Ram (Favors Hull) — 50% Win"
+
+[node name="EvadeButton" type="Button" parent="SafeMargin/MainPanel/ContentVBox/FormationsVBox"]
+custom_minimum_size = Vector2(48, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.129412, 0.094118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_accent")
+text = "Evade (Favors Rig) — 47% Win"
+
+[node name="AutoResolveButton" type="Button" parent="SafeMargin/MainPanel/ContentVBox"]
+custom_minimum_size = Vector2(48, 54)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992157, 0.968627, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_accent")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_accent")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_accent")
+text = "Auto-Resolve"

@@ -6,7 +6,7 @@ const _MarketState := preload("res://scripts/economy/market_state.gd")
 const _SailingMath := preload("res://scripts/sailing/sailing_math.gd")
 
 const MAX_FLEET_SIZE := 4
-const CURRENT_SAVE_VERSION := 2
+const CURRENT_SAVE_VERSION := 3
 const VALID_HOME_PORTS := ["lisbon", "seville", "venice"]
 const UPGRADE_SLOTS := ["hull", "rig", "hold", "armament"]
 
@@ -37,6 +37,16 @@ var port_stars: Dictionary = {}
 var atlas_stickers: Array[String] = []
 var discovered_secrets: Array[String] = []
 var fog_chunks: Dictionary = {}
+
+# Phase 4 fields
+var encounters_enabled: bool = true
+var distance_sailed: float = 0.0
+var contracts_completed: int = 0
+var best_single_profit: int = 0
+var tutorial_completed: bool = false
+var save_flagged_local_only: bool = false
+var ads_watched_today: int = 0
+var ads_last_day: int = 1
 
 
 static func _default_upgrades() -> Dictionary:
@@ -175,6 +185,14 @@ func serialize() -> Dictionary:
 		"atlas_stickers": atlas_stickers.duplicate(),
 		"discovered_secrets": discovered_secrets.duplicate(),
 		"fog_chunks": fog_chunks.duplicate(),
+		"encounters_enabled": encounters_enabled,
+		"distance_sailed": distance_sailed,
+		"contracts_completed": contracts_completed,
+		"best_single_profit": best_single_profit,
+		"tutorial_completed": tutorial_completed,
+		"save_flagged_local_only": save_flagged_local_only,
+		"ads_watched_today": ads_watched_today,
+		"ads_last_day": ads_last_day,
 	}
 
 
@@ -293,5 +311,15 @@ func deserialize(data: Dictionary) -> void:
 		for chunk_key in raw_fog.keys():
 			if bool(raw_fog[chunk_key]):
 				fog_chunks[String(chunk_key)] = true
+
+	# Phase 4 fields (clean defaults when migrating save_version 1 or 2 -> 3)
+	encounters_enabled = bool(data.get("encounters_enabled", true))
+	distance_sailed = maxf(0.0, float(data.get("distance_sailed", 0.0)))
+	contracts_completed = maxi(0, int(data.get("contracts_completed", 0)))
+	best_single_profit = maxi(0, int(data.get("best_single_profit", 0)))
+	tutorial_completed = bool(data.get("tutorial_completed", false))
+	save_flagged_local_only = bool(data.get("save_flagged_local_only", false))
+	ads_watched_today = maxi(0, int(data.get("ads_watched_today", 0)))
+	ads_last_day = maxi(1, int(data.get("ads_last_day", day)))
 
 	save_version = CURRENT_SAVE_VERSION if loaded_version <= CURRENT_SAVE_VERSION else loaded_version

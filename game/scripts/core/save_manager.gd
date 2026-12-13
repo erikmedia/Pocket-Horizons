@@ -4,6 +4,38 @@ extends RefCounted
 const _GameState := preload("res://scripts/core/game_state.gd")
 
 const DEFAULT_SAVE_PATH := "user://save_slot_0.json"
+const SAVE_SALT := "pocket_horizons_v3_sig"
+const MAX_PLAUSIBLE_GOLD := 10000000
+
+
+static func compute_signature(payload: Dictionary) -> String:
+	var canonical := payload.duplicate()
+	canonical.erase("_sig")
+	var json_str := JSON.stringify(canonical, "", true)
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update((json_str + SAVE_SALT).to_utf8_buffer())
+	return ctx.finish().hex_encode()
+
+
+static func is_plausible_raw(data: Dictionary) -> bool:
+	var raw_gold := int(data.get("gold", 0))
+	if raw_gold < 0 or raw_gold > MAX_PLAUSIBLE_GOLD:
+		return false
+	if float(data.get("distance_sailed", 0.0)) < 0.0:
+		return false
+	if int(data.get("contracts_completed", 0)) < 0:
+		return false
+	if int(data.get("best_single_profit", 0)) < 0:
+		return false
+	if int(data.get("guild_rep", 0)) < 0 or int(data.get("fame", 0)) < 0:
+		return false
+	if float(data.get("provisions", 0.0)) < 0.0:
+		return false
+	var raw_fleet: Variant = data.get("fleet", [])
+	if raw_fleet is Array and (raw_fleet as Array).size() > 4:
+		return false
+	return true
 
 
 static func save_game(state: _GameState, path: String = DEFAULT_SAVE_PATH) -> bool:
@@ -13,7 +45,9 @@ static func save_game(state: _GameState, path: String = DEFAULT_SAVE_PATH) -> bo
 	if file == null:
 		push_error("SaveManager: failed to open %s for write (err=%d)" % [path, FileAccess.get_open_error()])
 		return false
-	file.store_string(JSON.stringify(state.serialize(), "\t"))
+	var payload := state.serialize()
+	payload["_sig"] = compute_signature(payload)
+	file.store_string(JSON.stringify(payload, "\t"))
 	file.close()
 	return true
 
@@ -29,5 +63,18 @@ static func load_game(state: _GameState, path: String = DEFAULT_SAVE_PATH) -> bo
 	var parsed: Variant = JSON.parse_string(text)
 	if not (parsed is Dictionary):
 		return false
-	state.deserialize(parsed)
+
+	var data: Dictionary = parsed
+	var sig_valid := true
+	var saved_sig := String(data.get("_sig", ""))
+	if saved_sig.is_empty():
+		if int(data.get("save_version", 1)) >= 3:
+			sig_valid = false
+	elif saved_sig != compute_signature(data):
+		sig_valid = false
+
+	var plausible := is_plausible_raw(data)
+	state.deserialize(data)
+	if not sig_valid or not plausible:
+		state.save_flagged_local_only = true
 	return true

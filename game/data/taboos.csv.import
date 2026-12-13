@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cri1fng1qpv2r"
+
+[deps]
+
+files=["res://data/taboos.sub.translation", "res://data/taboos.good.translation"]
+
+source_file="res://data/taboos.csv"
+dest_files=["res://data/taboos.sub.translation", "res://data/taboos.good.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -48,7 +48,14 @@
 
 ## Phase 4 — Systems & Polish: Encounters, Ads, IAP, Leaderboards, Audio, UI (~6 weeks)
 
-*Pending planning and approval.*
+| Task | Agent | Model | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Naval Encounters (`EncounterSystem`, `encounter_panel.tscn/gd`) | Encounters Subagent | `inherit` (Gemini 4 Hydrogen) | Done | On/Peaceful, Broadside/Ram/Evade + Auto-Resolve, tow on loss |
+| `AdsService`, `IapService` (4 Collector ships), `LeaderboardService`, `SaveManager` v3 signing | Monetization & Services Subagent | `inherit` (Gemini 4 Hydrogen) | Done | 16 ships in `ships.csv`, SHA-256 + plausibility checks |
+| `AudioManager` & English Localization (`en.csv` + `project.godot`) | Audio & L10n Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Music/SFX bus controls + `en.en.translation` |
+| `age_screen`, `main_menu`, `about_world`, skippable tutorial & world integration | UI & World Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Cozy/Classic + Encounters toggle, Lisbon→Seville tutorial |
+| Headless unit tests (`test_phase4_systems`) & 10 scene smoke checks | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | All 8 suites + 10 scenes PASS |
+| Phase 4 two-pass code review (`docs/gate_reports/phase_4_review.md`) | Reviewer + Verifier Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Pass 1 fixed 10 items; Pass 2 verified PASS |
 
 ## Phase 5 — Testing, Soft Launch & Global Release (~6 weeks)
 

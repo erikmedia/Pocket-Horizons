@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless test runner for Phase 1–3 unit tests and scene smoke checks.
+## Headless test runner for Phase 1–4 unit tests and scene smoke checks.
 
 const TestSailingMath := preload("res://tests/test_sailing_math.gd")
 const TestGameClock := preload("res://tests/test_game_clock.gd")
@@ -8,6 +8,7 @@ const TestWorldProjection := preload("res://tests/test_world_projection.gd")
 const TestEconomy := preload("res://tests/test_economy.gd")
 const TestProvisionsAndSave := preload("res://tests/test_provisions_and_save.gd")
 const TestPhase3Systems := preload("res://tests/test_phase3_systems.gd")
+const TestPhase4Systems := preload("res://tests/test_phase4_systems.gd")
 
 const SMOKE_SCENES := [
 	"res://scenes/world/ocean_world.tscn",
@@ -15,6 +16,10 @@ const SMOKE_SCENES := [
 	"res://scenes/ui/hud_minimal.tscn",
 	"res://scenes/ui/market_panel.tscn",
 	"res://scenes/ui/port_hub_panel.tscn",
+	"res://scenes/ui/encounter_panel.tscn",
+	"res://scenes/main/age_screen.tscn",
+	"res://scenes/main/main_menu.tscn",
+	"res://scenes/main/about_world.tscn",
 	"res://scenes/main/boot.tscn",
 ]
 
@@ -30,6 +35,7 @@ func _init() -> void:
 		["test_economy", TestEconomy.run()],
 		["test_provisions_and_save", TestProvisionsAndSave.run()],
 		["test_phase3_systems", TestPhase3Systems.run()],
+		["test_phase4_systems", TestPhase4Systems.run()],
 	]:
 		var name: String = pair[0]
 		var failures: Array[String] = pair[1]
@@ -56,7 +62,7 @@ func _init() -> void:
 	all_failures.append_array(smoke_failures)
 
 	if all_failures.is_empty():
-		print("ALL PHASE 1–3 TESTS & SMOKE CHECKS PASSED")
+		print("ALL PHASE 1–4 TESTS & SMOKE CHECKS PASSED")
 		quit(0)
 	else:
 		printerr("%d CHECK(S) FAILED" % all_failures.size())

@@ -34,6 +34,8 @@ var _port: Dictionary = {}
 var _state: _GameState = null
 var _goods: Array[Dictionary] = []
 var _taboos: Array[Dictionary] = []
+var _ads = null
+var _ad_boost_button: Button = null
 var _row_style: StyleBoxFlat
 var _btn_normal_style: StyleBoxFlat
 var _btn_hover_style: StyleBoxFlat
@@ -48,18 +50,32 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area_margins)
 	done_button.pressed.connect(_on_done_pressed)
 	top_up_button.pressed.connect(_on_top_up_pressed)
+	var provisions_row := $SafeMargin/MainPanel/ContentVBox/ProvisionsRow
+	_ad_boost_button = _make_trade_button("Ad: Sell +25%", 132, false, _on_ad_boost_pressed)
+	_ad_boost_button.visible = false
+	provisions_row.add_child(_ad_boost_button)
+	var ad_buy_btn := _make_trade_button("Ad: Buy -25%", 126, false, _on_ad_buy_pressed)
+	ad_buy_btn.name = "AdBuyButton"
+	ad_buy_btn.visible = false
+	provisions_row.add_child(ad_buy_btn)
+	var ad_spd_btn := _make_trade_button("Ad: +25% Spd", 128, false, _on_ad_speed_pressed)
+	ad_spd_btn.name = "AdSpeedButton"
+	ad_spd_btn.visible = false
+	provisions_row.add_child(ad_spd_btn)
 
 
 func open_for_port(
 	port: Dictionary,
 	state: _GameState,
 	goods: Array[Dictionary],
-	taboos: Array[Dictionary]
+	taboos: Array[Dictionary],
+	ads_service = null
 ) -> void:
 	_port = port
 	_state = state
 	_goods = goods
 	_taboos = taboos
+	_ads = ads_service
 	_refresh_all()
 	visible = true
 
@@ -127,6 +143,36 @@ func _refresh_provisions_row() -> void:
 	else:
 		top_up_button.text = "Top Up (%dg)" % (units * PROVISIONS_COST_PER_UNIT)
 		top_up_button.disabled = false
+
+	var ad_buy_btn := $SafeMargin/MainPanel/ContentVBox/ProvisionsRow.get_node_or_null("AdBuyButton") as Button
+	var ad_spd_btn := $SafeMargin/MainPanel/ContentVBox/ProvisionsRow.get_node_or_null("AdSpeedButton") as Button
+	if _ad_boost_button != null:
+		if _ads == null:
+			_ad_boost_button.visible = false
+			if ad_buy_btn != null:
+				ad_buy_btn.visible = false
+			if ad_spd_btn != null:
+				ad_spd_btn.visible = false
+		else:
+			_ad_boost_button.visible = true
+			if _ads.next_trade_buff == "sell_25":
+				_ad_boost_button.text = "Sell +25% Ready"
+				_ad_boost_button.disabled = true
+			elif not _ads.can_watch_ad():
+				_ad_boost_button.text = "Ad Limit"
+				_ad_boost_button.disabled = true
+			else:
+				_ad_boost_button.text = "Ad: Sell +25%"
+				_ad_boost_button.disabled = false
+			if ad_buy_btn != null:
+				ad_buy_btn.visible = true
+				ad_buy_btn.text = "Buy -25% Ready" if _ads.next_trade_buff == "buy_25" else "Ad: Buy -25%"
+				ad_buy_btn.disabled = (_ads.next_trade_buff == "buy_25") or (not _ads.can_watch_ad())
+			if ad_spd_btn != null:
+				ad_spd_btn.visible = true
+				var spd_active: bool = _ads.speed_buff_remaining > 0.0
+				ad_spd_btn.text = "Spd +25% Active" if spd_active else "Ad: +25% Spd"
+				ad_spd_btn.disabled = spd_active or (not _ads.can_watch_ad())
 
 
 func _rebuild_goods_list() -> void:
@@ -279,6 +325,7 @@ func _on_buy_pressed(good_id: String, qty: int, unit_price: int) -> void:
 	)
 	var craving_bonus := _state.market_state.get_craving_bonus(port_id, good_id) if _state.market_state != null else 0.0
 
+	var buy_bonus := 0.25 if (_ads != null and _ads.next_trade_buff == "buy_25" and craving_bonus <= 0.0) else 0.0
 	var remaining := target_qty
 	var total_bought := 0
 	var total_cost := 0
@@ -286,6 +333,8 @@ func _on_buy_pressed(good_id: String, qty: int, unit_price: int) -> void:
 		var chunk := mini(10, remaining)
 		var idx := _state.market_state.get_index(port_id, good_id) if _state.market_state != null else 1.0
 		var chunk_unit_price := _MarketPricing.compute_price(base_price, reg_mult, idx, false, 0.0)
+		if buy_bonus > 0.0:
+			chunk_unit_price = maxi(1, roundi(float(chunk_unit_price) * (1.0 - buy_bonus)))
 		var max_afford := _state.gold / maxi(1, chunk_unit_price)
 		chunk = mini(chunk, max_afford)
 		if chunk <= 0:
@@ -302,6 +351,8 @@ func _on_buy_pressed(good_id: String, qty: int, unit_price: int) -> void:
 
 	if total_bought <= 0:
 		return
+	if buy_bonus > 0.0 and _ads != null:
+		_ads.consume_trade_bonus(false, craving_bonus > 0.0)
 	_refresh_all()
 	trade_executed.emit()
 
@@ -323,16 +374,21 @@ func _on_sell_pressed(good_id: String, qty: int, unit_price: int) -> void:
 		port_region
 	)
 	var craving_bonus := _state.market_state.get_craving_bonus(port_id, good_id) if _state.market_state != null else 0.0
+	var sell_bonus := 0.25 if (_ads != null and _ads.next_trade_buff == "sell_25" and craving_bonus <= 0.0) else 0.0
 
 	var total_sold := 0
+	var total_earned := 0
 	while remaining > 0:
 		var chunk := mini(10, remaining)
 		var idx := _state.market_state.get_index(port_id, good_id) if _state.market_state != null else 1.0
 		var chunk_unit_price := _MarketPricing.compute_price(base_price, reg_mult, idx, false, craving_bonus)
+		if sell_bonus > 0.0:
+			chunk_unit_price = roundi(float(chunk_unit_price) * (1.0 + sell_bonus))
 		var removed := _state.remove_cargo(good_id, chunk)
 		if removed <= 0:
 			break
 		_state.gold += removed * chunk_unit_price
+		total_earned += removed * chunk_unit_price
 		total_sold += removed
 		remaining -= removed
 		if _state.market_state != null:
@@ -340,8 +396,34 @@ func _on_sell_pressed(good_id: String, qty: int, unit_price: int) -> void:
 
 	if total_sold <= 0:
 		return
+	if sell_bonus > 0.0 and _ads != null:
+		_ads.consume_trade_bonus(true, craving_bonus > 0.0)
+	if sell_bonus <= 0.0:
+		_state.best_single_profit = maxi(_state.best_single_profit, total_earned)
 	_refresh_all()
 	trade_executed.emit()
+
+
+func _on_ad_boost_pressed() -> void:
+	if _ads == null:
+		return
+	if _ads.watch_trade_boost("sell_25"):
+		_refresh_all()
+
+
+func _on_ad_buy_pressed() -> void:
+	if _ads == null:
+		return
+	if _ads.watch_trade_boost("buy_25"):
+		_refresh_all()
+
+
+func _on_ad_speed_pressed() -> void:
+	if _ads == null:
+		return
+	if _ads.watch_speed_boost():
+		_refresh_all()
+		trade_executed.emit()
 
 
 func _find_good_entry(good_id: String) -> Dictionary:

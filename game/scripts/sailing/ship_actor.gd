@@ -7,6 +7,7 @@ signal route_completed()
 
 const CLAY_SHADER_PATH := "res://assets/shaders/clay_standard.gdshader"
 const MODEL_PATH_TEMPLATE := "res://assets/models/ships/base/%s.glb"
+const COLLECTOR_MODEL_PATH_TEMPLATE := "res://assets/models/ships/collector/%s.glb"
 const ARRIVAL_THRESHOLD := 0.15
 const _ShipCatalog := preload("res://scripts/sailing/ship_catalog.gd")
 
@@ -73,8 +74,12 @@ func load_ship(id: String) -> bool:
 
 	var model_path := MODEL_PATH_TEMPLATE % id
 	if not ResourceLoader.exists(model_path):
-		push_warning("ShipActor: missing model '%s'" % model_path)
-		return false
+		var collector_path := COLLECTOR_MODEL_PATH_TEMPLATE % id
+		if ResourceLoader.exists(collector_path):
+			model_path = collector_path
+		else:
+			push_warning("ShipActor: missing model '%s' or '%s'" % [model_path, collector_path])
+			return false
 	var packed := load(model_path) as PackedScene
 	if packed == null:
 		push_warning("ShipActor: failed to load model '%s'" % model_path)
