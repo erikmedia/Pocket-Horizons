@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://jox7becwj8oc"
+
+[deps]
+
+files=["res://content/americas/data/review.id.translation", "res://content/americas/data/review.note.translation"]
+
+source_file="res://content/americas/data/review.csv"
+dest_files=["res://content/americas/data/review.id.translation", "res://content/americas/data/review.note.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,26 @@
+id,name,region,sub_region,harbor_style,port_type,is_home_port,specialty_good_id,wave,lat,lon
+antwerp,Antwerp,europe,north_sea,port_style_europe,trade,false,,closed_testing_w2,51.22,4.40
+hamburg,Hamburg,europe,north_sea,port_style_europe,trade,false,clockwork_astrolabes,closed_testing_w2,53.55,9.99
+porto,Porto,europe,atlantic,port_style_europe,trade,false,,closed_testing_w2,41.15,-8.61
+ragusa,Ragusa,europe,mediterranean,port_style_europe,trade,false,,closed_testing_w2,42.65,18.09
+rhodes,Rhodes,europe,mediterranean,port_style_europe,trade,false,,closed_testing_w2,36.44,28.23
+candia,Candia,europe,mediterranean,port_style_europe,trade,false,,closed_testing_w2,35.34,25.14
+famagusta,Famagusta,ottoman_arabia_persia,mediterranean,port_style_ottoman,trade,false,,closed_testing_w2,35.12,33.94
+jeddah,Jeddah,ottoman_arabia_persia,red_sea,port_style_ottoman,trade,false,,closed_testing_w2,21.49,39.19
+muscat,Muscat,ottoman_arabia_persia,arabian_sea,port_style_ottoman,trade,false,,closed_testing_w2,23.61,58.54
+hormuz,Hormuz,ottoman_arabia_persia,persian_gulf,port_style_ottoman,trade,false,persian_carpets,closed_testing_w2,27.07,56.45
+basra,Basra,ottoman_arabia_persia,persian_gulf,port_style_ottoman,trade,false,lapis_lazuli,closed_testing_w2,30.51,47.78
+diu,Diu,india_sea,india,port_style_india_sea,trade,false,kashmir_cashmere,closed_testing_w2,20.71,70.98
+surat,Surat,india_sea,india,port_style_india_sea,trade,false,,closed_testing_w2,21.17,72.83
+cochin,Cochin,india_sea,india,port_style_india_sea,trade,false,,closed_testing_w2,9.93,76.27
+madras,Madras,india_sea,india,port_style_india_sea,trade,false,,closed_testing_w2,13.08,80.27
+pegu,Pegu,india_sea,sea,port_style_india_sea,trade,false,,closed_testing_w2,17.34,96.48
+sunda_kelapa,Sunda Kelapa,india_sea,sea,port_style_india_sea,trade,false,,closed_testing_w2,-6.12,106.81
+banda,Banda,india_sea,sea,port_style_india_sea,trade,false,nutmeg_mace,closed_testing_w2,-4.52,129.90
+ternate,Ternate,india_sea,sea,port_style_india_sea,trade,false,cloves,closed_testing_w2,0.79,127.38
+ningbo,Ningbo,east_asia,east_asia_china,port_style_east_asia,trade,false,,closed_testing_w2,29.87,121.54
+hakata,Hakata,east_asia,east_asia_japan,port_style_east_asia,trade,false,matcha_ceremonial_tea,closed_testing_w2,33.59,130.40
+busan,Busan,east_asia,east_asia_korea,port_style_east_asia,trade,false,korean_celadon,closed_testing_w2,35.18,129.08
+manila,Manila,east_asia,sea,port_style_east_asia,trade,false,,closed_testing_w2,14.60,120.98
+sakai,Sakai,east_asia,east_asia_japan,port_style_east_asia,trade,false,,closed_testing_w2,34.57,135.48
+hangzhou,Hangzhou,east_asia,east_asia_china,port_style_east_asia,trade,false,,closed_testing_w2,30.27,120.15

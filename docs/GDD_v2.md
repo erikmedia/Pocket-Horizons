@@ -34,7 +34,7 @@ These rules override any prompt in this document and are enforced at the start o
 | Area | Launch content |
 | :--- | :--- |
 | Regions | Europe (Mediterranean + North Sea), Ottoman/Arabia/Persia, India & Southeast Asia, East Asia (sub-tagged `east_asia_china` and `east_asia_japan` for taboo rules) |
-| Ports | ~30 real ports (visible, marked "Unvisited" until docked), plus 3–4 neutral Provision Waystations |
+| Ports | 25 at initial launch / closed-testing start (Mediterranean open, marked "Unvisited" until docked), +25 mid-closed-testing (50 total), +30 post-closed-testing (80 total), plus 4 neutral Provision Waystations |
 | Ships | 12 base + 4 Collector variants |
 | Trade goods | 50 (~12–13 per region: staples, regional exports, port specialties) |
 | Hidden discoveries | 12–15 (natural wonders, shipwrecks, 1 Smuggler Cove) |
@@ -321,14 +321,25 @@ Launch content lives in the core `game/assets/`, `game/scenes/` and `game/data/`
 
 **Collector variants (proposed, one per tier):** Pearl Dhow (Tier 1), Royal Caravela (Tier 2), Jade Junk (Tier 3), Golden Carrack (Tier 4). Each has the same +15% Hold / +10% Speed / +20% Reveal package.
 
-#### 2. Ports (30 + 4 waystations)
+#### 2. Ports (25 Launch + 25 Mid-Closed-Testing + 4 waystations)
+
+**Initial Launch / Closed Testing Start (25 ports, Mediterranean open):**
 
 | Region | Ports (★ specialty) |
 | :--- | :--- |
-| **Europe (10)** | Lisbon (home), Seville (home), Venice (home) ★ Venetian Glassware, Barcelona ★ Toledo Steel Blades, Valencia ★ Saffron, Genoa, Athens ★ Classical Sculptures, Antwerp, London, Hamburg ★ Clockwork & Astrolabes |
-| **Ottoman, Arabia & Persia (6)** | Constantinople, Alexandria ★ Damascus Steel, Beirut, Aden ★ Arabian Pearls, Hormuz ★ Persian Carpets, Basra ★ Lapis Lazuli |
-| **India & SEA (8)** | Diu ★ Kashmir Cashmere, Goa, Calicut, Colombo ★ Ceylon Sapphires, Pegu, Malacca, Banda ★ Nutmeg & Mace, Ternate ★ Cloves |
-| **East Asia (6)** | Quanzhou ★ Imperial Brocade Silk, Macao ★ Blue-and-White Porcelain, Ningbo, Nagasaki ★ Urushi Lacquerware, Hakata ★ Matcha Ceremonial Tea, Busan ★ Korean Celadon |
+| **Europe & Mediterranean (13)** | Lisbon (home), Seville (home), London, Barcelona ★ Toledo Steel Blades, Valencia ★ Saffron, Marseille, Genoa, Rome, Naples, Palermo, Valletta, Venice (home) ★ Venetian Glassware, Athens ★ Classical Sculptures |
+| **Ottoman, Arabia & Persia (5)** | Constantinople, Smyrna, Beirut, Alexandria ★ Damascus Steel, Aden ★ Arabian Pearls |
+| **India & SEA (4)** | Goa, Calicut, Colombo ★ Ceylon Sapphires, Malacca |
+| **East Asia (3)** | Quanzhou ★ Imperial Brocade Silk, Macao ★ Blue-and-White Porcelain, Nagasaki ★ Urushi Lacquerware |
+
+**Mid-Closed-Testing Wave (+25 ports → 50 total):**
+
+| Region | Ports (★ specialty) |
+| :--- | :--- |
+| **Europe & North Sea / Med (6)** | Antwerp, Hamburg ★ Clockwork & Astrolabes, Porto, Ragusa, Rhodes, Candia |
+| **Ottoman, Arabia & Persia (5)** | Famagusta, Jeddah, Muscat, Hormuz ★ Persian Carpets, Basra ★ Lapis Lazuli |
+| **India & SEA (8)** | Diu ★ Kashmir Cashmere, Surat, Cochin, Madras, Pegu, Sunda Kelapa, Banda ★ Nutmeg & Mace, Ternate ★ Cloves |
+| **East Asia (6)** | Ningbo, Hakata ★ Matcha Ceremonial Tea, Busan ★ Korean Celadon, Manila, Sakai, Hangzhou |
 
 **Neutral Provision Waystations (4, no trading):** Madeira, St. Helena, Socotra, the Maldives.
 **Launch Smuggler Cove (1, proposed):** A hidden Red Sea cove, supplying alcohol into the Arabian market where it is otherwise `$0`.
@@ -355,14 +366,13 @@ Launch content lives in the core `game/assets/`, `game/scenes/` and `game/data/`
 
 Tier 5 shipyards (Port Lv. 5) arrive with these packs. New Collector variants are optional later drops.
 
-#### 2. Ports (about 30 more)
+#### 2. Ports (+30 post-closed-testing → 80 total)
 
 | Pack | Ports |
 | :--- | :--- |
-| `europe_expansion` | Danzig ★ Amber, Riga ★ Sturgeon Caviar, Bruges ★ Gobelins Tapestry, Rome, Valletta, Algiers (second Smuggler Cove) |
-| `east_expansion` | Muscat, Bahrain, Surat, Cochin, Sunda Kelapa, Manila, Sakai, Hangzhou |
-| `africa` | Mombasa, Kilwa, Zanzibar ★ Civet Musk, Sofala, Mogadishu, Table Bay, Arguin ⚠, Sierra Leone ★ Malagueta Pepper |
-| `americas` | Havana ★ Havana Cigars, Veracruz ★ Royal Cacao & Chocolate, Cartagena ⚠, Santo Domingo, Acapulco ★ Cochineal Crimson Dye, Callao, Panama ⚠, La Guaira ★ Vanilla Pods |
+| `europe_expansion` (6) | Bordeaux, Dublin, Bergen, Danzig ★ Amber, Riga ★ Sturgeon Caviar, Algiers (second Smuggler Cove) |
+| `africa` (12) | Tangier, Dakar, Cape Verde, Sierra Leone ★ Malagueta Pepper, Elmina, Mogadishu, Mombasa, Kilwa, Zanzibar ★ Civet Musk, Sofala, Toamasina, Table Bay |
+| `americas` (12) | Havana ★ Havana Cigars, Santiago de Cuba, Santo Domingo, San Juan, Veracruz ★ Royal Cacao & Chocolate, Campeche, La Guaira ★ Vanilla Pods, Recife, Rio de Janeiro, Acapulco ★ Cochineal Crimson Dye, Callao, Valparaíso |
 
 #### 3. Trade Goods (about 50 more, toward the v1 ~100)
 
@@ -511,6 +521,17 @@ Each of the four batches below: reads `goods.csv` and checks that every ID liste
 
 ---
 
+### Batch 6 — World Landmass Relief (Stylized Clay Continents)
+
+> **Prompt 6 — World Landmass (Copy & Paste into Agent):**
+> "Using `art_source/scripts/clay_kit.py` via Blender MCP, build the stylized miniature clay world landmass in `art_source/blender/world/world_landmass.blend` mapped to our `lat`/`lon` equirectangular world coordinate space (matching `game/data/ports.csv` and `game/content/*/data/ports.csv` so coastlines align with port coordinates, with open sea lanes through the Mediterranean, Red Sea, Persian Gulf, Malacca Strait, and East China Sea):
+> 1. **`landmass_launch.glb` (`game/assets/models/world/`):** Sculpted, softly beveled polymer-clay continent reliefs for **Europe & Mediterranean**, **Arabia & Persia**, **India & Southeast Asia**, and **East Asia** (≤ 18,000 tris total). Use regional clay materials (`Clay_GrassOlive` for temperate Europe/Asia, `Clay_SandWarm` for Arabia/Persia, `Clay_StoneGrey` for mountain ridges) with baked vertex AO (`Col`). Do **not** include port buildings—ports are spawned dynamically in Godot from `ports.csv`.
+> 2. **`landmass_africa.glb` (`game/content/africa/models/world/`):** Separate sculpted clay continent chunk for **Africa** (≤ 6,000 tris, matching `africa/data/ports.csv` coordinates, positioned behind the launch cloud wall).
+> 3. **`landmass_americas.glb` (`game/content/americas/models/world/`):** Separate sculpted clay continent chunk for **the Americas** (≤ 8,000 tris, matching `americas/data/ports.csv` coordinates, positioned behind the launch cloud wall).
+> Save `art_source/blender/world/landmass_projection.json` recording the exact `lat`/`lon` ↔ `(X, Z)` world-space scale and origin so Godot's map projection matches 1:1. Render a top-down checkpoint overview with port coordinate markers overlaid to `art_source/icon_renders/checkpoints/batch_6_landmass_contact.png`, report triangle counts for each `.glb`, and wait for my approval."
+
+---
+
 ## 14. Google Flow Prompt Pack (2D Banners, Loading Screens & Store Art)
 
 Google Flow is used strictly for **non-gameplay static illustrations** (port header banners, loading screens, and store promotional art) and declared in App Store / Google Play metadata.
@@ -535,26 +556,26 @@ Google Flow is used strictly for **non-gameplay static illustrations** (port hea
 Generate wide scenic harbor headers for the Port UI banner (16:9 in Flow's UI; raw to `art_source/ai_concept/banners/`, approved finals to `game/assets/textures/banners/`):
 
 1. **European Harbor (Lisbon / Seville / Venice):**
-   > `[Style Anchor] + Miniature clay European port city on sunlit coastal hills, terracotta clay rooftops, whitewashed walls, stone lighthouse, wooden merchant piers with tiny colorful cargo crates, caravel ships with billowing cream sails in turquoise clay harbor water.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Miniature clay European port city on sunlit coastal hills, terracotta clay rooftops, whitewashed walls, stone lighthouse, wooden merchant piers with tiny colorful cargo crates, caravel ships with billowing cream sails in turquoise clay harbor water.`
 2. **Ottoman, Arabian & Persian Harbor (Constantinople / Hormuz / Aden):**
-   > `[Style Anchor] + Miniature clay Eastern Mediterranean and Arabian spice port, sculpted sandstone domes, bustling harbor bazaar with colorful fabric awnings, palm trees, brass lanterns, curved wooden dhow ships docked along stone quays.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Miniature clay Eastern Mediterranean and Arabian spice port, sculpted sandstone domes, bustling harbor bazaar with colorful fabric awnings, palm trees, brass lanterns, curved wooden dhow ships docked along stone quays.`
 3. **India & Southeast Asian Harbor (Goa / Malacca / Ternate):**
-   > `[Style Anchor] + Miniature clay tropical spice-island harbor, lush emerald clay palm groves, terraced wooden port warehouses, piles of colorful spice sacks on docks, outrigger boats and merchant ships anchored in calm aquamarine water.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Miniature clay tropical spice-island harbor, lush emerald clay palm groves, terraced wooden port warehouses, piles of colorful spice sacks on docks, outrigger boats and merchant ships anchored in calm aquamarine water.`
 4. **East Asian Harbor (Quanzhou / Nagasaki / Busan):**
-   > `[Style Anchor] + Miniature clay East Asian harbor nestled against misty green mountain cliffs, curved tiled pagoda roofs, red wooden harbor gate, stone lanterns, traditional battened-sail junk ships floating in peaceful jade-blue bay.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Miniature clay East Asian harbor nestled against misty green mountain cliffs, curved tiled pagoda roofs, red wooden harbor gate, stone lanterns, traditional battened-sail junk ships floating in peaceful jade-blue bay.`
 
 ### B. Loading Screen & Title Splash Art
 Set 16:9 in Flow's UI (plus a 9:16 variant if offered). Raw to `art_source/ai_concept/loading/`, approved finals to `game/assets/textures/loading/`.
 
 1. **Main Title & Loading Diorama:**
-   > `[Style Anchor] + Bird's-eye tilted diorama of a miniature clay globe ocean dotted with tiny colorful islands, a cute wooden merchant ship sailing along a dotted compass route toward a golden horizon, soft fluffy clay clouds around the edges, cozy inviting atmosphere.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Bird's-eye tilted diorama of a miniature clay globe ocean dotted with tiny colorful islands, a cute wooden merchant ship sailing along a dotted compass route toward a golden horizon, soft fluffy clay clouds around the edges, cozy inviting atmosphere.`
 2. **Open-Ocean Voyage / Storm Loading Screen:**
-   > `[Style Anchor] + Miniature clay sailing ship bravely riding stylized sculpted ocean waves under dramatic warm sunset clouds, glowing brass lantern on the stern, playful miniature scale, warm and cozy adventure mood.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Miniature clay sailing ship bravely riding stylized sculpted ocean waves under dramatic warm sunset clouds, glowing brass lantern on the stern, playful miniature scale, warm and cozy adventure mood.`
 
 ### C. Google Play / App Store Promotional Art
 
 1. **Feature Graphic (final `1024×500`):** Generate at 16:9 in Flow's UI, then crop wide to `1024×500`. Raw to `art_source/ai_concept/store/`, approved final to `release/store/feature_graphic/`.
-   > `[Style Anchor] + Wide panoramic clay diorama showing four distinct miniature ports—Europe, Arabia, India, and East Asia—connected by turquoise sea lanes with tiny clay merchant ships carrying colorful crates, spices, and porcelain, clean open sky space on the left for title logo, main scene centered in the middle band of the image so a wide crop keeps it.`
+   > `Tactile claymorphism miniature diorama illustration, handcrafted polymer clay textures, soft matte finish, subtle fingerprint-free sculpted bevels, warm golden-hour sunlight, tilt-shift depth of field, cozy 16th-century Age of Sail aesthetic, vibrant saturated palette, no text, no watermarks, no modern elements, Wide panoramic clay diorama showing four distinct miniature ports—Europe, Arabia, India, and East Asia—connected by turquoise sea lanes with tiny clay merchant ships carrying colorful crates, spices, and porcelain, clean open sky space on the left for title logo, main scene centered in the middle band of the image so a wide crop keeps it.`
 2. **App Icon (`1024×1024`):** Set 1:1 in Flow's UI. Raw to `art_source/ai_concept/store/`, approved final to `game/assets/icons/app/` and `release/store/listing/`.
    > `Tactile claymorphism 3D app icon, a charming miniature wooden caravel ship with a billowing cream-and-gold sail riding a single curled turquoise clay wave, warm golden sunlight, soft studio rim light, centered composition, vibrant sky-blue background, no text`
 

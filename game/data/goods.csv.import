@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cb2r64rr1vlya"
+
+[deps]
+
+files=["res://data/goods.name.translation", "res://data/goods.origin.translation", "res://data/goods.is.translation", "res://data/goods.specialty.translation"]
+
+source_file="res://data/goods.csv"
+dest_files=["res://data/goods.name.translation", "res://data/goods.origin.translation", "res://data/goods.is.translation", "res://data/goods.specialty.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dypsmu0vqotfe"
+
+[deps]
+
+files=["res://content/closed_testing_w2/data/ports.name.translation", "res://content/closed_testing_w2/data/ports.region.translation", "res://content/closed_testing_w2/data/ports.sub.translation", "res://content/closed_testing_w2/data/ports.harbor.translation", "res://content/closed_testing_w2/data/ports.port.translation", "res://content/closed_testing_w2/data/ports.is.translation", "res://content/closed_testing_w2/data/ports.specialty.translation", "res://content/closed_testing_w2/data/ports.wave.translation", "res://content/closed_testing_w2/data/ports.lat.translation", "res://content/closed_testing_w2/data/ports.lon.translation"]
+
+source_file="res://content/closed_testing_w2/data/ports.csv"
+dest_files=["res://content/closed_testing_w2/data/ports.name.translation", "res://content/closed_testing_w2/data/ports.region.translation", "res://content/closed_testing_w2/data/ports.sub.translation", "res://content/closed_testing_w2/data/ports.harbor.translation", "res://content/closed_testing_w2/data/ports.port.translation", "res://content/closed_testing_w2/data/ports.is.translation", "res://content/closed_testing_w2/data/ports.specialty.translation", "res://content/closed_testing_w2/data/ports.wave.translation", "res://content/closed_testing_w2/data/ports.lat.translation", "res://content/closed_testing_w2/data/ports.lon.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

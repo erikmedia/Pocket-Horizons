@@ -12,12 +12,17 @@
 
 ## Phase 1 — Clay-Look Prototype, Ship Gate & Tap-to-Sail (~6 weeks)
 
-*Pending planning and approval.*
-
-- [ ] Batch 1: `art_source/scripts/clay_kit.py` + self-test (Checkpoint 1)
-- [ ] Batch 2: Phase 1 Art Gate — 3 prototype ships (`ship_hansa_cog`, `ship_light_galley`, `ship_junk`) + 4 acceptance checks (`docs/gate_reports/phase1_gate.md`)
-- [ ] Tap-to-sail with wind/oar modifiers & camera rig
-- [ ] Phase 1 two-pass code review (`docs/gate_reports/phase_1_review.md`)
+| Task | Agent | Model | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Phase 1 Art Gate (3 ships + 4 checks) | Prior Session (Blender MCP) | Default | Done | Synced from Drive (`docs/gate_reports/phase1_gate.md`, `PASS`) |
+| Sync Drive assets (`models/`, `icons/goods/`, `data/`, `phase1_perf_test.tscn`) | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | Imported cleanly in Godot 4.8 Mobile |
+| Clay, Ocean & Wind shaders (`clay_standard`, `clay_ocean`, `wind_ribbon`) | Shader Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Fixed `VIEW_MATRIX * MODEL_MATRIX` in fragment |
+| 2.5D Diorama Camera Rig & `ocean_world.tscn` | Camera & World Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Pan/zoom bounds + portrait/landscape framing |
+| Tap-to-Sail math, `RoutePlanner`, `ShipActor` (`SailBillow`, `RowLoop`/`ShipLoop`) | Sailing Subagent | `inherit` (Gemini 4 Hydrogen) | Done | Sail vs. Oar wind modifiers per GDD §5 |
+| In-Game Clock (`15s/day`, `1×/2×/4×`, pause-on-background) & Minimal HUD | Core & UI Subagent | `inherit` (Gemini 4 Hydrogen) | Done | UI UX Pro Max ≥48dp tap targets & safe areas |
+| Headless unit tests (`game/tests/run_tests.gd`) & scene smoke checks | Main Agent | `inherit` (Gemini 4 Hydrogen) | Done | `test_sailing_math`, `test_game_clock`, `test_route_planner`, `test_world_projection` PASS |
+| World landmass (`landmass_launch.glb`), `WorldProjection`, `PortCatalog` (29 launch ports) | Data + World Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Synced from Drive; `520×320` ocean + `±` bounds + Lisbon spawn |
+| Phase 1 two-pass code review (`docs/gate_reports/phase_1_review.md`) | Reviewer + Verifier Subagents | `inherit` (Gemini 4 Hydrogen) | Done | Initial + World Landmass delta Pass 1/Pass 2 verified PASS |
 
 ## Phase 2 — Economy Simulation & Core Trade Loop (~6 weeks)
 

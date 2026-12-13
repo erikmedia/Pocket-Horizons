@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b838ttc6yja20"
+
+[deps]
+
+files=["res://content/africa/data/goods.name.translation", "res://content/africa/data/goods.origin.translation", "res://content/africa/data/goods.is.translation"]
+
+source_file="res://content/africa/data/goods.csv"
+dest_files=["res://content/africa/data/goods.name.translation", "res://content/africa/data/goods.origin.translation", "res://content/africa/data/goods.is.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

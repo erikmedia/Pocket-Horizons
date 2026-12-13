@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://h0v4t73l4m0y"
+
+[deps]
+
+files=["res://content/americas/data/goods.name.translation", "res://content/americas/data/goods.origin.translation", "res://content/americas/data/goods.is.translation"]
+
+source_file="res://content/americas/data/goods.csv"
+dest_files=["res://content/americas/data/goods.name.translation", "res://content/americas/data/goods.origin.translation", "res://content/americas/data/goods.is.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

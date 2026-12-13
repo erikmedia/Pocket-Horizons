@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bbu1bnmtgroqw"
+
+[deps]
+
+files=["res://content/goods_wave_2/data/goods.name.translation", "res://content/goods_wave_2/data/goods.origin.translation", "res://content/goods_wave_2/data/goods.is.translation"]
+
+source_file="res://content/goods_wave_2/data/goods.csv"
+dest_files=["res://content/goods_wave_2/data/goods.name.translation", "res://content/goods_wave_2/data/goods.origin.translation", "res://content/goods_wave_2/data/goods.is.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

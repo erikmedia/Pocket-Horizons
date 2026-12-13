@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dj38w1exbfw8h"
+
+[deps]
+
+files=["res://content/africa/data/review.id.translation", "res://content/africa/data/review.note.translation"]
+
+source_file="res://content/africa/data/review.csv"
+dest_files=["res://content/africa/data/review.id.translation", "res://content/africa/data/review.note.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

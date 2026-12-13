@@ -1,0 +1,7 @@
+id,name,region,sub_region,harbor_style,port_type,is_home_port,specialty_good_id,wave,lat,lon
+bordeaux,Bordeaux,europe,atlantic,port_style_europe,trade,false,,post_launch,44.84,-0.58
+dublin,Dublin,europe,north_sea,port_style_europe,trade,false,,post_launch,53.35,-6.26
+bergen,Bergen,europe,north_sea,port_style_europe,trade,false,,post_launch,60.39,5.32
+danzig,Danzig,europe,baltic,port_style_europe,trade,false,amber,post_launch,54.35,18.65
+riga,Riga,europe,baltic,port_style_europe,trade,false,sturgeon_caviar,post_launch,56.95,24.11
+algiers,Algiers,ottoman_arabia_persia,mediterranean,discovery_smuggler_cove_algiers,smuggler_cove,false,,post_launch,36.75,3.06

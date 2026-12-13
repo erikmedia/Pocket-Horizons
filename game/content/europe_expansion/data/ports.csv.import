@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://4opevhx7ynr1"
+
+[deps]
+
+files=["res://content/europe_expansion/data/ports.name.translation", "res://content/europe_expansion/data/ports.region.translation", "res://content/europe_expansion/data/ports.sub.translation", "res://content/europe_expansion/data/ports.harbor.translation", "res://content/europe_expansion/data/ports.port.translation", "res://content/europe_expansion/data/ports.is.translation", "res://content/europe_expansion/data/ports.specialty.translation", "res://content/europe_expansion/data/ports.wave.translation", "res://content/europe_expansion/data/ports.lat.translation", "res://content/europe_expansion/data/ports.lon.translation"]
+
+source_file="res://content/europe_expansion/data/ports.csv"
+dest_files=["res://content/europe_expansion/data/ports.name.translation", "res://content/europe_expansion/data/ports.region.translation", "res://content/europe_expansion/data/ports.sub.translation", "res://content/europe_expansion/data/ports.harbor.translation", "res://content/europe_expansion/data/ports.port.translation", "res://content/europe_expansion/data/ports.is.translation", "res://content/europe_expansion/data/ports.specialty.translation", "res://content/europe_expansion/data/ports.wave.translation", "res://content/europe_expansion/data/ports.lat.translation", "res://content/europe_expansion/data/ports.lon.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

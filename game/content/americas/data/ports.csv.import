@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b6rfnw1sumpii"
+
+[deps]
+
+files=["res://content/americas/data/ports.name.translation", "res://content/americas/data/ports.region.translation", "res://content/americas/data/ports.sub.translation", "res://content/americas/data/ports.harbor.translation", "res://content/americas/data/ports.port.translation", "res://content/americas/data/ports.is.translation", "res://content/americas/data/ports.specialty.translation", "res://content/americas/data/ports.wave.translation", "res://content/americas/data/ports.lat.translation", "res://content/americas/data/ports.lon.translation"]
+
+source_file="res://content/americas/data/ports.csv"
+dest_files=["res://content/americas/data/ports.name.translation", "res://content/americas/data/ports.region.translation", "res://content/americas/data/ports.sub.translation", "res://content/americas/data/ports.harbor.translation", "res://content/americas/data/ports.port.translation", "res://content/americas/data/ports.is.translation", "res://content/americas/data/ports.specialty.translation", "res://content/americas/data/ports.wave.translation", "res://content/americas/data/ports.lat.translation", "res://content/americas/data/ports.lon.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,13 @@
+id,name,region,sub_region,harbor_style,port_type,is_home_port,specialty_good_id,wave,lat,lon
+havana,Havana,americas,caribbean,port_style_americas,trade,false,havana_cigars_tobacco,post_launch,23.14,-82.36
+santiago_de_cuba,Santiago de Cuba,americas,caribbean,port_style_americas,trade,false,,post_launch,20.02,-75.83
+santo_domingo,Santo Domingo,americas,caribbean,port_style_americas,trade,false,,post_launch,18.49,-69.93
+san_juan,San Juan,americas,caribbean,port_style_americas,trade,false,,post_launch,18.47,-66.11
+veracruz,Veracruz,americas,gulf_mexico,port_style_americas,trade,false,royal_cacao_chocolate,post_launch,19.17,-96.13
+campeche,Campeche,americas,gulf_mexico,port_style_americas,trade,false,,post_launch,19.83,-90.53
+la_guaira,La Guaira,americas,south_america_north,port_style_americas,trade,false,vanilla_pods,post_launch,10.60,-66.93
+recife,Recife,americas,south_america_east,port_style_americas,trade,false,,post_launch,-8.05,-34.88
+rio_de_janeiro,Rio de Janeiro,americas,south_america_east,port_style_americas,trade,false,,post_launch,-22.91,-43.17
+acapulco,Acapulco,americas,pacific,port_style_americas,trade,false,cochineal_crimson_dye,post_launch,16.85,-99.91
+callao,Callao,americas,pacific,port_style_americas,trade,false,,post_launch,-12.06,-77.15
+valparaiso,Valparaiso,americas,pacific,port_style_americas,trade,false,,post_launch,-33.05,-71.62

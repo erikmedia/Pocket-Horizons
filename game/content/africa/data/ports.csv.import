@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://mk2ec10tttly"
+
+[deps]
+
+files=["res://content/africa/data/ports.name.translation", "res://content/africa/data/ports.region.translation", "res://content/africa/data/ports.sub.translation", "res://content/africa/data/ports.harbor.translation", "res://content/africa/data/ports.port.translation", "res://content/africa/data/ports.is.translation", "res://content/africa/data/ports.specialty.translation", "res://content/africa/data/ports.wave.translation", "res://content/africa/data/ports.lat.translation", "res://content/africa/data/ports.lon.translation"]
+
+source_file="res://content/africa/data/ports.csv"
+dest_files=["res://content/africa/data/ports.name.translation", "res://content/africa/data/ports.region.translation", "res://content/africa/data/ports.sub.translation", "res://content/africa/data/ports.harbor.translation", "res://content/africa/data/ports.port.translation", "res://content/africa/data/ports.is.translation", "res://content/africa/data/ports.specialty.translation", "res://content/africa/data/ports.wave.translation", "res://content/africa/data/ports.lat.translation", "res://content/africa/data/ports.lon.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,13 @@
+id,name,region,sub_region,harbor_style,port_type,is_home_port,specialty_good_id,wave,lat,lon
+tangier,Tangier,africa,north_africa,port_style_africa,trade,false,,post_launch,35.76,-5.83
+dakar,Dakar,africa,west_africa,port_style_africa,trade,false,,post_launch,14.69,-17.44
+cape_verde,Cape Verde,africa,west_africa,port_style_africa,trade,false,,post_launch,14.92,-23.51
+sierra_leone,Sierra Leone,africa,west_africa,port_style_africa,trade,false,malagueta_pepper,post_launch,8.48,-13.23
+elmina,Elmina,africa,west_africa,port_style_africa,trade,false,,post_launch,5.08,-1.35
+mogadishu,Mogadishu,africa,east_africa,port_style_africa,trade,false,,post_launch,2.05,45.32
+mombasa,Mombasa,africa,east_africa,port_style_africa,trade,false,,post_launch,-4.04,39.67
+kilwa,Kilwa,africa,east_africa,port_style_africa,trade,false,,post_launch,-8.97,39.51
+zanzibar,Zanzibar,africa,east_africa,port_style_africa,trade,false,civet_musk,post_launch,-6.17,39.19
+sofala,Sofala,africa,east_africa,port_style_africa,trade,false,,post_launch,-20.15,34.72
+toamasina,Toamasina,africa,east_africa,port_style_africa,trade,false,,post_launch,-18.15,49.40
+table_bay,Table Bay,africa,southern_africa,port_style_africa,trade,false,,post_launch,-33.92,18.42

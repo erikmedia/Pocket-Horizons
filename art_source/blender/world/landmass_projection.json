@@ -1,0 +1,135 @@
+{
+  "projection": "equirectangular (plate carree, no cos(lat) scaling)",
+  "units_per_degree": 2.0,
+  "lon0": 0.0,
+  "lat0": 0.0,
+  "godot_x": "(lon - lon0) * units_per_degree",
+  "godot_z": "-(lat - lat0) * units_per_degree",
+  "inverse": {
+    "lon": "godot_x / units_per_degree + lon0",
+    "lat": "-godot_z / units_per_degree + lat0"
+  },
+  "blender": {
+    "x": "(lon - lon0) * units_per_degree",
+    "y": "(lat - lat0) * units_per_degree",
+    "z_up": true,
+    "note": "glTF export maps (x, y, z) -> Godot (x, z, -y)"
+  },
+  "heights": {
+    "waterline_y": 0.0,
+    "land_rim_y": 0.1,
+    "land_plain_y": 0.4,
+    "skirt_bottom_y": -0.5,
+    "max_ridge_above_plain": 1.35
+  },
+  "chunks": {
+    "landmass_launch": {
+      "glb": "game/assets/models/world/landmass_launch.glb",
+      "triangles": 12778,
+      "budget": 18000,
+      "bbox_lon_lat": [
+        -10,
+        146,
+        -12,
+        62
+      ]
+    },
+    "landmass_africa": {
+      "glb": "game/content/africa/models/world/landmass_africa.glb",
+      "triangles": 4086,
+      "budget": 6000,
+      "bbox_lon_lat": [
+        -18,
+        53,
+        -35,
+        38
+      ]
+    },
+    "landmass_americas": {
+      "glb": "game/content/americas/models/world/landmass_americas.glb",
+      "triangles": 4203,
+      "budget": 8000,
+      "bbox_lon_lat": [
+        -126,
+        -32,
+        -36,
+        51
+      ]
+    }
+  },
+  "status": "PROVISIONAL: coastlines are hand-drawn from real geography; ports.csv does not exist yet, so alignment to port coordinates is unverified",
+  "provisional_port_markers_lon_lat": {
+    "Athens": [
+      23.73,
+      37.98
+    ],
+    "Banda": [
+      129.9,
+      -4.52
+    ],
+    "Barcelona": [
+      2.17,
+      41.39
+    ],
+    "Busan": [
+      129.04,
+      35.1
+    ],
+    "Colombo": [
+      79.85,
+      6.93
+    ],
+    "Diu": [
+      70.98,
+      20.71
+    ],
+    "Hakata": [
+      130.4,
+      33.6
+    ],
+    "Hamburg": [
+      9.99,
+      53.55
+    ],
+    "Macao": [
+      113.55,
+      22.2
+    ],
+    "Nagasaki": [
+      129.87,
+      32.75
+    ],
+    "Quanzhou": [
+      118.6,
+      24.9
+    ],
+    "Ternate": [
+      127.4,
+      0.79
+    ],
+    "Valencia": [
+      -0.38,
+      39.47
+    ],
+    "Venice": [
+      12.33,
+      45.44
+    ],
+    "Cartagena": [
+      -75.5,
+      10.4
+    ],
+    "Panama": [
+      -79.52,
+      8.98
+    ],
+    "Arguin": [
+      -16.45,
+      20.6
+    ],
+    "Algiers": [
+      3.06,
+      36.75
+    ]
+  }
+}

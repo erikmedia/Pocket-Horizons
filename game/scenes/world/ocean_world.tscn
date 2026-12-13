@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/diorama_camera.gd" id="1_cam"]
+[ext_resource type="Script" path="res://scripts/world/ocean_world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://assets/models/world/landmass_launch.glb" id="3_landmass"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+background_mode = 1
+background_color = Color(0.619608, 0.780392, 0.858824, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.93, 0.98, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ocean"]
+size = Vector2(520, 320)
+subdivide_width = 96
+subdivide_depth = 96
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ocean"]
+albedo_color = Color(0.16, 0.56, 0.72, 1)
+roughness = 0.35
+
+[node name="OceanWorld" type="Node3D"]
+script = ExtResource("2_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0.426378, -0.383853, 0, 0.669131, 0.743145, 0.573576, -0.608749, 0.54812, 0, 24, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 180.0
+
+[node name="Ocean" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 0, -40)
+mesh = SubResource("PlaneMesh_ocean")
+surface_material_override/0 = SubResource("StandardMaterial3D_ocean")
+
+[node name="LandmassLaunch" parent="." instance=ExtResource("3_landmass")]
+
+[node name="DioramaRig" type="Node3D" parent="."]
+transform = Transform3D(0.707107, -0.541675, 0.454519, 0, 0.642788, 0.766044, -0.707107, -0.541675, 0.454519, -18.28, 0, -77.44)
+script = ExtResource("1_cam")
+
+[node name="Camera3D" type="Camera3D" parent="DioramaRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+current = true
+fov = 48.0
+near = 0.5
+far = 250.0
+
+[node name="PortMarkers" type="Node3D" parent="."]
+
+[node name="WindRibbons" type="Node3D" parent="."]
